@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import * as A from './art';
 import * as B from './art_hi';
-import { BUGS, CROPS, DECORS, EVENT_POTS, FORGE_MATS, POT_TIERS } from './config';
+import { BUGS, CROPS, DECORS, FORGE_MATS, POT_MOUTH } from './config';
+import { ITEM_ART } from './cropdata';
 
 // Hình vẽ tay (tạo bằng AI, đã tách nền) nằm trong /assets dạng WebP.
 // Mỗi hình có "khung thiết kế" [rộng, cao]: hình được thu cho vừa khung đó để giữ nguyên bố cục game.
@@ -15,15 +16,13 @@ const BOX: Record<string, [number, number]> = {
   ic_net: [110, 110], ic_jar: [96, 96],
 };
 // chậu dáng bát rộng & thấp
-for (let t = 0; t < POT_TIERS.length; t++) BOX[`pot_t${t}`] = [140, 118];
-for (const e of EVENT_POTS) BOX[`pot_${e.id}`] = [140, 118];
+for (const k of Object.keys(POT_MOUTH)) BOX[`pot_${k}`] = [140, 118];
 for (const b of BUGS) BOX[`bug_${b.id}`] = [62, 62];
 for (const m of FORGE_MATS) BOX[`mat_${m.id}`] = [96, 96];
 for (const g of ['silk', 'honey', 'cloth', 'cake']) BOX[`item_${g}`] = [96, 96];
 for (const c of CROPS) {
   BOX[`ripe_${c.id}`] = [178, 205];
-  BOX[`young_${c.id}`] = [150, 150];
-  BOX[`item_${c.id}`] = [96, 96];
+  if (ITEM_ART.includes(c.id)) { BOX[`young_${c.id}`] = [150, 150]; BOX[`item_${c.id}`] = [96, 96]; }
 }
 export const IMG_KEYS = [...Object.keys(BOX), 'floor', 'trunk', 'branch', 'sky', 'b_silk', 'b_bee', 'b_loom', 'b_oven', 'helper0', 'helper1', 'helper2', 'helper3', 'helper4',
   'ground', 'g_shop', 'g_barn', 'g_deco', 'g_post', 'npc_may', 'npc_gau', 'ic_cart', 'ic_crate', 'dc_pinwheel_head', 'dc_pinwheel_stick',

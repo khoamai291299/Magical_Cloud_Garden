@@ -1,0 +1,251 @@
+﻿STT,Mã,Tên chậu,Dòng,Bậc,Bộ,Sự kiện nhận/nâng bậc,Thiên hướng,Giảm thời gian (%),Thêm vàng (%),Thêm kinh nghiệm (%)
+1,noel@1,Chậu Giáng Sinh I,Chậu Giáng Sinh,I,Giáng Sinh,Lễ hội Giáng Sinh (12-01 → 01-10),Vàng,9,27,18
+2,noel@2,Chậu Giáng Sinh II,Chậu Giáng Sinh,II,Giáng Sinh,Lễ hội Giáng Sinh (12-01 → 01-10),Vàng,13,40,27
+3,noel@3,Chậu Giáng Sinh III,Chậu Giáng Sinh,III,Giáng Sinh,Lễ hội Giáng Sinh (12-01 → 01-10),Vàng,18,54,36
+4,noel@4,Chậu Giáng Sinh IV,Chậu Giáng Sinh,IV,Giáng Sinh,Lễ hội Giáng Sinh (12-01 → 01-10),Vàng,22,68,45
+5,noel@5,Chậu Giáng Sinh V,Chậu Giáng Sinh,V,Giáng Sinh,Lễ hội Giáng Sinh (12-01 → 01-10),Vàng,26,81,54
+6,bangtuyet@1,Chậu Băng Tuyết I,Chậu Băng Tuyết,I,Bốn mùa,Mùa đông băng giá (01-11 → 01-31),Nhanh,14,17,17
+7,bangtuyet@2,Chậu Băng Tuyết II,Chậu Băng Tuyết,II,Bốn mùa,Mùa đông băng giá (01-11 → 01-31),Nhanh,21,26,26
+8,bangtuyet@3,Chậu Băng Tuyết III,Chậu Băng Tuyết,III,Bốn mùa,Mùa đông băng giá (01-11 → 01-31),Nhanh,29,34,34
+9,bangtuyet@4,Chậu Băng Tuyết IV,Chậu Băng Tuyết,IV,Bốn mùa,Mùa đông băng giá (01-11 → 01-31),Nhanh,36,42,42
+10,bangtuyet@5,Chậu Băng Tuyết V,Chậu Băng Tuyết,V,Bốn mùa,Mùa đông băng giá (01-11 → 01-31),Nhanh,43,51,51
+11,maidao@1,Chậu Mai Đào Tết I,Chậu Mai Đào Tết,I,Tết,Tết Nguyên Đán (01-20 → 02-20),Vàng,13,40,27
+12,maidao@2,Chậu Mai Đào Tết II,Chậu Mai Đào Tết,II,Tết,Tết Nguyên Đán (01-20 → 02-20),Vàng,18,54,36
+13,maidao@3,Chậu Mai Đào Tết III,Chậu Mai Đào Tết,III,Tết,Tết Nguyên Đán (01-20 → 02-20),Vàng,22,68,45
+14,maidao@4,Chậu Mai Đào Tết IV,Chậu Mai Đào Tết,IV,Tết,Tết Nguyên Đán (01-20 → 02-20),Vàng,26,81,54
+15,maidao@5,Chậu Mai Đào Tết V,Chậu Mai Đào Tết,V,Tết,Tết Nguyên Đán (01-20 → 02-20),Vàng,31,94,63
+16,lixi@1,Chậu Lì Xì Đỏ I,Chậu Lì Xì Đỏ,I,Tết,Tết Nguyên Đán (01-20 → 02-20),Vàng,9,27,18
+17,lixi@2,Chậu Lì Xì Đỏ II,Chậu Lì Xì Đỏ,II,Tết,Tết Nguyên Đán (01-20 → 02-20),Vàng,13,40,27
+18,lixi@3,Chậu Lì Xì Đỏ III,Chậu Lì Xì Đỏ,III,Tết,Tết Nguyên Đán (01-20 → 02-20),Vàng,18,54,36
+19,lixi@4,Chậu Lì Xì Đỏ IV,Chậu Lì Xì Đỏ,IV,Tết,Tết Nguyên Đán (01-20 → 02-20),Vàng,22,68,45
+20,lixi@5,Chậu Lì Xì Đỏ V,Chậu Lì Xì Đỏ,V,Tết,Tết Nguyên Đán (01-20 → 02-20),Vàng,26,81,54
+21,traitim@1,Chậu Trái Tim I,Chậu Trái Tim,I,Ngọt ngào,Lễ Tình Nhân (02-07 → 02-21),Kinh nghiệm,9,18,27
+22,traitim@2,Chậu Trái Tim II,Chậu Trái Tim,II,Ngọt ngào,Lễ Tình Nhân (02-07 → 02-21),Kinh nghiệm,13,27,40
+23,traitim@3,Chậu Trái Tim III,Chậu Trái Tim,III,Ngọt ngào,Lễ Tình Nhân (02-07 → 02-21),Kinh nghiệm,18,36,54
+24,traitim@4,Chậu Trái Tim IV,Chậu Trái Tim,IV,Ngọt ngào,Lễ Tình Nhân (02-07 → 02-21),Kinh nghiệm,22,45,68
+25,traitim@5,Chậu Trái Tim V,Chậu Trái Tim,V,Ngọt ngào,Lễ Tình Nhân (02-07 → 02-21),Kinh nghiệm,26,54,81
+26,haiduong@1,Chậu Hải Đường I,Chậu Hải Đường,I,Hội hoa,Hội hoa xuân (03-01 → 04-15),Kinh nghiệm,13,27,40
+27,haiduong@2,Chậu Hải Đường II,Chậu Hải Đường,II,Hội hoa,Hội hoa xuân (03-01 → 04-15),Kinh nghiệm,18,36,54
+28,haiduong@3,Chậu Hải Đường III,Chậu Hải Đường,III,Hội hoa,Hội hoa xuân (03-01 → 04-15),Kinh nghiệm,22,45,68
+29,haiduong@4,Chậu Hải Đường IV,Chậu Hải Đường,IV,Hội hoa,Hội hoa xuân (03-01 → 04-15),Kinh nghiệm,26,54,81
+30,haiduong@5,Chậu Hải Đường V,Chậu Hải Đường,V,Hội hoa,Hội hoa xuân (03-01 → 04-15),Kinh nghiệm,31,63,94
+31,anhdao@1,Chậu Anh Đào I,Chậu Anh Đào,I,Hội hoa,Hội hoa xuân (03-01 → 04-15),Nhanh,14,17,17
+32,anhdao@2,Chậu Anh Đào II,Chậu Anh Đào,II,Hội hoa,Hội hoa xuân (03-01 → 04-15),Nhanh,21,26,26
+33,anhdao@3,Chậu Anh Đào III,Chậu Anh Đào,III,Hội hoa,Hội hoa xuân (03-01 → 04-15),Nhanh,29,34,34
+34,anhdao@4,Chậu Anh Đào IV,Chậu Anh Đào,IV,Hội hoa,Hội hoa xuân (03-01 → 04-15),Nhanh,36,42,42
+35,anhdao@5,Chậu Anh Đào V,Chậu Anh Đào,V,Hội hoa,Hội hoa xuân (03-01 → 04-15),Nhanh,43,51,51
+36,maudon@1,Chậu Mẫu Đơn I,Chậu Mẫu Đơn,I,Hội hoa,Hội hoa xuân (03-01 → 04-15),Vàng,13,40,27
+37,maudon@2,Chậu Mẫu Đơn II,Chậu Mẫu Đơn,II,Hội hoa,Hội hoa xuân (03-01 → 04-15),Vàng,18,54,36
+38,maudon@3,Chậu Mẫu Đơn III,Chậu Mẫu Đơn,III,Hội hoa,Hội hoa xuân (03-01 → 04-15),Vàng,22,68,45
+39,maudon@4,Chậu Mẫu Đơn IV,Chậu Mẫu Đơn,IV,Hội hoa,Hội hoa xuân (03-01 → 04-15),Vàng,26,81,54
+40,maudon@5,Chậu Mẫu Đơn V,Chậu Mẫu Đơn,V,Hội hoa,Hội hoa xuân (03-01 → 04-15),Vàng,31,94,63
+41,sen@1,Chậu Sen Hồng I,Chậu Sen Hồng,I,Hội hoa,Mùa sen (05-01 → 05-24),Kinh nghiệm,9,18,27
+42,sen@2,Chậu Sen Hồng II,Chậu Sen Hồng,II,Hội hoa,Mùa sen (05-01 → 05-24),Kinh nghiệm,13,27,40
+43,sen@3,Chậu Sen Hồng III,Chậu Sen Hồng,III,Hội hoa,Mùa sen (05-01 → 05-24),Kinh nghiệm,18,36,54
+44,sen@4,Chậu Sen Hồng IV,Chậu Sen Hồng,IV,Hội hoa,Mùa sen (05-01 → 05-24),Kinh nghiệm,22,45,68
+45,sen@5,Chậu Sen Hồng V,Chậu Sen Hồng,V,Hội hoa,Mùa sen (05-01 → 05-24),Kinh nghiệm,26,54,81
+46,keongot@1,Chậu Kẹo Ngọt I,Chậu Kẹo Ngọt,I,Ngọt ngào,Tết Thiếu nhi (05-25 → 06-10),Nhanh,14,17,17
+47,keongot@2,Chậu Kẹo Ngọt II,Chậu Kẹo Ngọt,II,Ngọt ngào,Tết Thiếu nhi (05-25 → 06-10),Nhanh,21,26,26
+48,keongot@3,Chậu Kẹo Ngọt III,Chậu Kẹo Ngọt,III,Ngọt ngào,Tết Thiếu nhi (05-25 → 06-10),Nhanh,29,34,34
+49,keongot@4,Chậu Kẹo Ngọt IV,Chậu Kẹo Ngọt,IV,Ngọt ngào,Tết Thiếu nhi (05-25 → 06-10),Nhanh,36,42,42
+50,keongot@5,Chậu Kẹo Ngọt V,Chậu Kẹo Ngọt,V,Ngọt ngào,Tết Thiếu nhi (05-25 → 06-10),Nhanh,43,51,51
+51,huongduong@1,Chậu Hướng Dương I,Chậu Hướng Dương,I,Bốn mùa,Nắng hè rực rỡ (06-11 → 06-30),Nhanh,14,17,17
+52,huongduong@2,Chậu Hướng Dương II,Chậu Hướng Dương,II,Bốn mùa,Nắng hè rực rỡ (06-11 → 06-30),Nhanh,21,26,26
+53,huongduong@3,Chậu Hướng Dương III,Chậu Hướng Dương,III,Bốn mùa,Nắng hè rực rỡ (06-11 → 06-30),Nhanh,29,34,34
+54,huongduong@4,Chậu Hướng Dương IV,Chậu Hướng Dương,IV,Bốn mùa,Nắng hè rực rỡ (06-11 → 06-30),Nhanh,36,42,42
+55,huongduong@5,Chậu Hướng Dương V,Chậu Hướng Dương,V,Bốn mùa,Nắng hè rực rỡ (06-11 → 06-30),Nhanh,43,51,51
+56,ngoctrai@1,Chậu Ngọc Trai Vàng I,Chậu Ngọc Trai Vàng,I,Biển xanh,Lễ hội biển xanh (07-01 → 07-20),Vàng,13,40,27
+57,ngoctrai@2,Chậu Ngọc Trai Vàng II,Chậu Ngọc Trai Vàng,II,Biển xanh,Lễ hội biển xanh (07-01 → 07-20),Vàng,18,54,36
+58,ngoctrai@3,Chậu Ngọc Trai Vàng III,Chậu Ngọc Trai Vàng,III,Biển xanh,Lễ hội biển xanh (07-01 → 07-20),Vàng,22,68,45
+59,ngoctrai@4,Chậu Ngọc Trai Vàng IV,Chậu Ngọc Trai Vàng,IV,Biển xanh,Lễ hội biển xanh (07-01 → 07-20),Vàng,26,81,54
+60,ngoctrai@5,Chậu Ngọc Trai Vàng V,Chậu Ngọc Trai Vàng,V,Biển xanh,Lễ hội biển xanh (07-01 → 07-20),Vàng,31,94,63
+61,sanho@1,Chậu San Hô I,Chậu San Hô,I,Biển xanh,Lễ hội biển xanh (07-01 → 07-20),Nhanh,14,17,17
+62,sanho@2,Chậu San Hô II,Chậu San Hô,II,Biển xanh,Lễ hội biển xanh (07-01 → 07-20),Nhanh,21,26,26
+63,sanho@3,Chậu San Hô III,Chậu San Hô,III,Biển xanh,Lễ hội biển xanh (07-01 → 07-20),Nhanh,29,34,34
+64,sanho@4,Chậu San Hô IV,Chậu San Hô,IV,Biển xanh,Lễ hội biển xanh (07-01 → 07-20),Nhanh,36,42,42
+65,sanho@5,Chậu San Hô V,Chậu San Hô,V,Biển xanh,Lễ hội biển xanh (07-01 → 07-20),Nhanh,43,51,51
+66,tiencac@1,Chậu Nàng Tiên Cá I,Chậu Nàng Tiên Cá,I,Biển xanh,Lễ hội biển xanh (07-01 → 07-20),Kinh nghiệm,13,27,40
+67,tiencac@2,Chậu Nàng Tiên Cá II,Chậu Nàng Tiên Cá,II,Biển xanh,Lễ hội biển xanh (07-01 → 07-20),Kinh nghiệm,18,36,54
+68,tiencac@3,Chậu Nàng Tiên Cá III,Chậu Nàng Tiên Cá,III,Biển xanh,Lễ hội biển xanh (07-01 → 07-20),Kinh nghiệm,22,45,68
+69,tiencac@4,Chậu Nàng Tiên Cá IV,Chậu Nàng Tiên Cá,IV,Biển xanh,Lễ hội biển xanh (07-01 → 07-20),Kinh nghiệm,26,54,81
+70,tiencac@5,Chậu Nàng Tiên Cá V,Chậu Nàng Tiên Cá,V,Biển xanh,Lễ hội biển xanh (07-01 → 07-20),Kinh nghiệm,31,63,94
+71,saobang@1,Chậu Sao Băng I,Chậu Sao Băng,I,Huyền thoại,Đêm mưa sao băng (08-08 → 08-22),Nhanh,21,26,26
+72,saobang@2,Chậu Sao Băng II,Chậu Sao Băng,II,Huyền thoại,Đêm mưa sao băng (08-08 → 08-22),Nhanh,29,34,34
+73,saobang@3,Chậu Sao Băng III,Chậu Sao Băng,III,Huyền thoại,Đêm mưa sao băng (08-08 → 08-22),Nhanh,36,42,42
+74,saobang@4,Chậu Sao Băng IV,Chậu Sao Băng,IV,Huyền thoại,Đêm mưa sao băng (08-08 → 08-22),Nhanh,43,51,51
+75,saobang@5,Chậu Sao Băng V,Chậu Sao Băng,V,Huyền thoại,Đêm mưa sao băng (08-08 → 08-22),Nhanh,50,60,60
+76,thongoc@1,Chậu Thỏ Ngọc I,Chậu Thỏ Ngọc,I,Trung Thu,Tết Trung Thu (09-01 → 09-24),Kinh nghiệm,9,18,27
+77,thongoc@2,Chậu Thỏ Ngọc II,Chậu Thỏ Ngọc,II,Trung Thu,Tết Trung Thu (09-01 → 09-24),Kinh nghiệm,13,27,40
+78,thongoc@3,Chậu Thỏ Ngọc III,Chậu Thỏ Ngọc,III,Trung Thu,Tết Trung Thu (09-01 → 09-24),Kinh nghiệm,18,36,54
+79,thongoc@4,Chậu Thỏ Ngọc IV,Chậu Thỏ Ngọc,IV,Trung Thu,Tết Trung Thu (09-01 → 09-24),Kinh nghiệm,22,45,68
+80,thongoc@5,Chậu Thỏ Ngọc V,Chậu Thỏ Ngọc,V,Trung Thu,Tết Trung Thu (09-01 → 09-24),Kinh nghiệm,26,54,81
+81,densao@1,Chậu Đèn Ông Sao I,Chậu Đèn Ông Sao,I,Trung Thu,Tết Trung Thu (09-01 → 09-24),Vàng,9,27,18
+82,densao@2,Chậu Đèn Ông Sao II,Chậu Đèn Ông Sao,II,Trung Thu,Tết Trung Thu (09-01 → 09-24),Vàng,13,40,27
+83,densao@3,Chậu Đèn Ông Sao III,Chậu Đèn Ông Sao,III,Trung Thu,Tết Trung Thu (09-01 → 09-24),Vàng,18,54,36
+84,densao@4,Chậu Đèn Ông Sao IV,Chậu Đèn Ông Sao,IV,Trung Thu,Tết Trung Thu (09-01 → 09-24),Vàng,22,68,45
+85,densao@5,Chậu Đèn Ông Sao V,Chậu Đèn Ông Sao,V,Trung Thu,Tết Trung Thu (09-01 → 09-24),Vàng,26,81,54
+86,laphong@1,Chậu Lá Phong I,Chậu Lá Phong,I,Bốn mùa,Mùa thu lá đỏ (09-25 → 10-14),Vàng,9,27,18
+87,laphong@2,Chậu Lá Phong II,Chậu Lá Phong,II,Bốn mùa,Mùa thu lá đỏ (09-25 → 10-14),Vàng,13,40,27
+88,laphong@3,Chậu Lá Phong III,Chậu Lá Phong,III,Bốn mùa,Mùa thu lá đỏ (09-25 → 10-14),Vàng,18,54,36
+89,laphong@4,Chậu Lá Phong IV,Chậu Lá Phong,IV,Bốn mùa,Mùa thu lá đỏ (09-25 → 10-14),Vàng,22,68,45
+90,laphong@5,Chậu Lá Phong V,Chậu Lá Phong,V,Bốn mùa,Mùa thu lá đỏ (09-25 → 10-14),Vàng,26,81,54
+91,hallo@1,Chậu Bí Ngô I,Chậu Bí Ngô,I,Halloween,Đêm hội Halloween (10-15 → 11-15),Kinh nghiệm,9,18,27
+92,hallo@2,Chậu Bí Ngô II,Chậu Bí Ngô,II,Halloween,Đêm hội Halloween (10-15 → 11-15),Kinh nghiệm,13,27,40
+93,hallo@3,Chậu Bí Ngô III,Chậu Bí Ngô,III,Halloween,Đêm hội Halloween (10-15 → 11-15),Kinh nghiệm,18,36,54
+94,hallo@4,Chậu Bí Ngô IV,Chậu Bí Ngô,IV,Halloween,Đêm hội Halloween (10-15 → 11-15),Kinh nghiệm,22,45,68
+95,hallo@5,Chậu Bí Ngô V,Chậu Bí Ngô,V,Halloween,Đêm hội Halloween (10-15 → 11-15),Kinh nghiệm,26,54,81
+96,banhkem@1,Chậu Bánh Kem I,Chậu Bánh Kem,I,Ngọt ngào,Sinh nhật Vườn Mây (11-16 → 11-30),Kinh nghiệm,9,18,27
+97,banhkem@2,Chậu Bánh Kem II,Chậu Bánh Kem,II,Ngọt ngào,Sinh nhật Vườn Mây (11-16 → 11-30),Kinh nghiệm,13,27,40
+98,banhkem@3,Chậu Bánh Kem III,Chậu Bánh Kem,III,Ngọt ngào,Sinh nhật Vườn Mây (11-16 → 11-30),Kinh nghiệm,18,36,54
+99,banhkem@4,Chậu Bánh Kem IV,Chậu Bánh Kem,IV,Ngọt ngào,Sinh nhật Vườn Mây (11-16 → 11-30),Kinh nghiệm,22,45,68
+100,banhkem@5,Chậu Bánh Kem V,Chậu Bánh Kem,V,Ngọt ngào,Sinh nhật Vườn Mây (11-16 → 11-30),Kinh nghiệm,26,54,81
+101,zd_capricorn@1,Chậu Ma Kết I,Chậu Ma Kết,I,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Vàng,9,27,18
+102,zd_capricorn@2,Chậu Ma Kết II,Chậu Ma Kết,II,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Vàng,13,40,27
+103,zd_capricorn@3,Chậu Ma Kết III,Chậu Ma Kết,III,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Vàng,18,54,36
+104,zd_capricorn@4,Chậu Ma Kết IV,Chậu Ma Kết,IV,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Vàng,22,68,45
+105,zd_capricorn@5,Chậu Ma Kết V,Chậu Ma Kết,V,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Vàng,26,81,54
+106,zd_aquarius@1,Chậu Bảo Bình I,Chậu Bảo Bình,I,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Kinh nghiệm,9,18,27
+107,zd_aquarius@2,Chậu Bảo Bình II,Chậu Bảo Bình,II,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Kinh nghiệm,13,27,40
+108,zd_aquarius@3,Chậu Bảo Bình III,Chậu Bảo Bình,III,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Kinh nghiệm,18,36,54
+109,zd_aquarius@4,Chậu Bảo Bình IV,Chậu Bảo Bình,IV,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Kinh nghiệm,22,45,68
+110,zd_aquarius@5,Chậu Bảo Bình V,Chậu Bảo Bình,V,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Kinh nghiệm,26,54,81
+111,zd_pisces@1,Chậu Song Ngư I,Chậu Song Ngư,I,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Kinh nghiệm,9,18,27
+112,zd_pisces@2,Chậu Song Ngư II,Chậu Song Ngư,II,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Kinh nghiệm,13,27,40
+113,zd_pisces@3,Chậu Song Ngư III,Chậu Song Ngư,III,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Kinh nghiệm,18,36,54
+114,zd_pisces@4,Chậu Song Ngư IV,Chậu Song Ngư,IV,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Kinh nghiệm,22,45,68
+115,zd_pisces@5,Chậu Song Ngư V,Chậu Song Ngư,V,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Kinh nghiệm,26,54,81
+116,zd_aries@1,Chậu Bạch Dương I,Chậu Bạch Dương,I,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Nhanh,14,17,17
+117,zd_aries@2,Chậu Bạch Dương II,Chậu Bạch Dương,II,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Nhanh,21,26,26
+118,zd_aries@3,Chậu Bạch Dương III,Chậu Bạch Dương,III,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Nhanh,29,34,34
+119,zd_aries@4,Chậu Bạch Dương IV,Chậu Bạch Dương,IV,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Nhanh,36,42,42
+120,zd_aries@5,Chậu Bạch Dương V,Chậu Bạch Dương,V,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Nhanh,43,51,51
+121,zd_taurus@1,Chậu Kim Ngưu I,Chậu Kim Ngưu,I,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Vàng,9,27,18
+122,zd_taurus@2,Chậu Kim Ngưu II,Chậu Kim Ngưu,II,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Vàng,13,40,27
+123,zd_taurus@3,Chậu Kim Ngưu III,Chậu Kim Ngưu,III,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Vàng,18,54,36
+124,zd_taurus@4,Chậu Kim Ngưu IV,Chậu Kim Ngưu,IV,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Vàng,22,68,45
+125,zd_taurus@5,Chậu Kim Ngưu V,Chậu Kim Ngưu,V,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Vàng,26,81,54
+126,zd_gemini@1,Chậu Song Tử I,Chậu Song Tử,I,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Kinh nghiệm,9,18,27
+127,zd_gemini@2,Chậu Song Tử II,Chậu Song Tử,II,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Kinh nghiệm,13,27,40
+128,zd_gemini@3,Chậu Song Tử III,Chậu Song Tử,III,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Kinh nghiệm,18,36,54
+129,zd_gemini@4,Chậu Song Tử IV,Chậu Song Tử,IV,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Kinh nghiệm,22,45,68
+130,zd_gemini@5,Chậu Song Tử V,Chậu Song Tử,V,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Kinh nghiệm,26,54,81
+131,zd_cancer@1,Chậu Cự Giải I,Chậu Cự Giải,I,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Cân bằng,11,20,20
+132,zd_cancer@2,Chậu Cự Giải II,Chậu Cự Giải,II,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Cân bằng,16,30,30
+133,zd_cancer@3,Chậu Cự Giải III,Chậu Cự Giải,III,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Cân bằng,22,40,40
+134,zd_cancer@4,Chậu Cự Giải IV,Chậu Cự Giải,IV,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Cân bằng,28,50,50
+135,zd_cancer@5,Chậu Cự Giải V,Chậu Cự Giải,V,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Cân bằng,33,60,60
+136,zd_leo@1,Chậu Sư Tử I,Chậu Sư Tử,I,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Vàng,9,27,18
+137,zd_leo@2,Chậu Sư Tử II,Chậu Sư Tử,II,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Vàng,13,40,27
+138,zd_leo@3,Chậu Sư Tử III,Chậu Sư Tử,III,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Vàng,18,54,36
+139,zd_leo@4,Chậu Sư Tử IV,Chậu Sư Tử,IV,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Vàng,22,68,45
+140,zd_leo@5,Chậu Sư Tử V,Chậu Sư Tử,V,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Vàng,26,81,54
+141,zd_virgo@1,Chậu Xử Nữ I,Chậu Xử Nữ,I,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Cân bằng,11,20,20
+142,zd_virgo@2,Chậu Xử Nữ II,Chậu Xử Nữ,II,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Cân bằng,16,30,30
+143,zd_virgo@3,Chậu Xử Nữ III,Chậu Xử Nữ,III,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Cân bằng,22,40,40
+144,zd_virgo@4,Chậu Xử Nữ IV,Chậu Xử Nữ,IV,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Cân bằng,28,50,50
+145,zd_virgo@5,Chậu Xử Nữ V,Chậu Xử Nữ,V,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Cân bằng,33,60,60
+146,zd_libra@1,Chậu Thiên Bình I,Chậu Thiên Bình,I,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Cân bằng,11,20,20
+147,zd_libra@2,Chậu Thiên Bình II,Chậu Thiên Bình,II,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Cân bằng,16,30,30
+148,zd_libra@3,Chậu Thiên Bình III,Chậu Thiên Bình,III,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Cân bằng,22,40,40
+149,zd_libra@4,Chậu Thiên Bình IV,Chậu Thiên Bình,IV,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Cân bằng,28,50,50
+150,zd_libra@5,Chậu Thiên Bình V,Chậu Thiên Bình,V,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Cân bằng,33,60,60
+151,zd_scorpio@1,Chậu Bọ Cạp I,Chậu Bọ Cạp,I,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Nhanh,14,17,17
+152,zd_scorpio@2,Chậu Bọ Cạp II,Chậu Bọ Cạp,II,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Nhanh,21,26,26
+153,zd_scorpio@3,Chậu Bọ Cạp III,Chậu Bọ Cạp,III,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Nhanh,29,34,34
+154,zd_scorpio@4,Chậu Bọ Cạp IV,Chậu Bọ Cạp,IV,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Nhanh,36,42,42
+155,zd_scorpio@5,Chậu Bọ Cạp V,Chậu Bọ Cạp,V,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Nhanh,43,51,51
+156,zd_sagittarius@1,Chậu Nhân Mã I,Chậu Nhân Mã,I,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Nhanh,14,17,17
+157,zd_sagittarius@2,Chậu Nhân Mã II,Chậu Nhân Mã,II,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Nhanh,21,26,26
+158,zd_sagittarius@3,Chậu Nhân Mã III,Chậu Nhân Mã,III,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Nhanh,29,34,34
+159,zd_sagittarius@4,Chậu Nhân Mã IV,Chậu Nhân Mã,IV,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Nhanh,36,42,42
+160,zd_sagittarius@5,Chậu Nhân Mã V,Chậu Nhân Mã,V,12 cung hoàng đạo,Mùa cung hoàng đạo (đúng tháng của cung),Nhanh,43,51,51
+161,cg_ty@1,Chậu Tý I,Chậu Tý,I,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Vàng,9,27,18
+162,cg_ty@2,Chậu Tý II,Chậu Tý,II,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Vàng,13,40,27
+163,cg_ty@3,Chậu Tý III,Chậu Tý,III,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Vàng,18,54,36
+164,cg_ty@4,Chậu Tý IV,Chậu Tý,IV,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Vàng,22,68,45
+165,cg_ty@5,Chậu Tý V,Chậu Tý,V,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Vàng,26,81,54
+166,cg_suu@1,Chậu Sửu I,Chậu Sửu,I,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Kinh nghiệm,9,18,27
+167,cg_suu@2,Chậu Sửu II,Chậu Sửu,II,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Kinh nghiệm,13,27,40
+168,cg_suu@3,Chậu Sửu III,Chậu Sửu,III,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Kinh nghiệm,18,36,54
+169,cg_suu@4,Chậu Sửu IV,Chậu Sửu,IV,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Kinh nghiệm,22,45,68
+170,cg_suu@5,Chậu Sửu V,Chậu Sửu,V,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Kinh nghiệm,26,54,81
+171,cg_dan@1,Chậu Dần I,Chậu Dần,I,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Nhanh,14,17,17
+172,cg_dan@2,Chậu Dần II,Chậu Dần,II,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Nhanh,21,26,26
+173,cg_dan@3,Chậu Dần III,Chậu Dần,III,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Nhanh,29,34,34
+174,cg_dan@4,Chậu Dần IV,Chậu Dần,IV,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Nhanh,36,42,42
+175,cg_dan@5,Chậu Dần V,Chậu Dần,V,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Nhanh,43,51,51
+176,cg_mao@1,Chậu Mão I,Chậu Mão,I,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Cân bằng,11,20,20
+177,cg_mao@2,Chậu Mão II,Chậu Mão,II,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Cân bằng,16,30,30
+178,cg_mao@3,Chậu Mão III,Chậu Mão,III,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Cân bằng,22,40,40
+179,cg_mao@4,Chậu Mão IV,Chậu Mão,IV,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Cân bằng,28,50,50
+180,cg_mao@5,Chậu Mão V,Chậu Mão,V,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Cân bằng,33,60,60
+181,cg_thin@1,Chậu Thìn I,Chậu Thìn,I,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Vàng,9,27,18
+182,cg_thin@2,Chậu Thìn II,Chậu Thìn,II,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Vàng,13,40,27
+183,cg_thin@3,Chậu Thìn III,Chậu Thìn,III,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Vàng,18,54,36
+184,cg_thin@4,Chậu Thìn IV,Chậu Thìn,IV,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Vàng,22,68,45
+185,cg_thin@5,Chậu Thìn V,Chậu Thìn,V,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Vàng,26,81,54
+186,cg_ti@1,Chậu Tỵ I,Chậu Tỵ,I,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Kinh nghiệm,9,18,27
+187,cg_ti@2,Chậu Tỵ II,Chậu Tỵ,II,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Kinh nghiệm,13,27,40
+188,cg_ti@3,Chậu Tỵ III,Chậu Tỵ,III,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Kinh nghiệm,18,36,54
+189,cg_ti@4,Chậu Tỵ IV,Chậu Tỵ,IV,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Kinh nghiệm,22,45,68
+190,cg_ti@5,Chậu Tỵ V,Chậu Tỵ,V,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Kinh nghiệm,26,54,81
+191,cg_ngo@1,Chậu Ngọ I,Chậu Ngọ,I,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Nhanh,14,17,17
+192,cg_ngo@2,Chậu Ngọ II,Chậu Ngọ,II,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Nhanh,21,26,26
+193,cg_ngo@3,Chậu Ngọ III,Chậu Ngọ,III,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Nhanh,29,34,34
+194,cg_ngo@4,Chậu Ngọ IV,Chậu Ngọ,IV,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Nhanh,36,42,42
+195,cg_ngo@5,Chậu Ngọ V,Chậu Ngọ,V,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Nhanh,43,51,51
+196,cg_mui@1,Chậu Mùi I,Chậu Mùi,I,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Cân bằng,11,20,20
+197,cg_mui@2,Chậu Mùi II,Chậu Mùi,II,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Cân bằng,16,30,30
+198,cg_mui@3,Chậu Mùi III,Chậu Mùi,III,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Cân bằng,22,40,40
+199,cg_mui@4,Chậu Mùi IV,Chậu Mùi,IV,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Cân bằng,28,50,50
+200,cg_mui@5,Chậu Mùi V,Chậu Mùi,V,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Cân bằng,33,60,60
+201,cg_than@1,Chậu Thân I,Chậu Thân,I,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Kinh nghiệm,9,18,27
+202,cg_than@2,Chậu Thân II,Chậu Thân,II,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Kinh nghiệm,13,27,40
+203,cg_than@3,Chậu Thân III,Chậu Thân,III,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Kinh nghiệm,18,36,54
+204,cg_than@4,Chậu Thân IV,Chậu Thân,IV,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Kinh nghiệm,22,45,68
+205,cg_than@5,Chậu Thân V,Chậu Thân,V,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Kinh nghiệm,26,54,81
+206,cg_dau@1,Chậu Dậu I,Chậu Dậu,I,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Nhanh,14,17,17
+207,cg_dau@2,Chậu Dậu II,Chậu Dậu,II,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Nhanh,21,26,26
+208,cg_dau@3,Chậu Dậu III,Chậu Dậu,III,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Nhanh,29,34,34
+209,cg_dau@4,Chậu Dậu IV,Chậu Dậu,IV,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Nhanh,36,42,42
+210,cg_dau@5,Chậu Dậu V,Chậu Dậu,V,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Nhanh,43,51,51
+211,cg_tuat@1,Chậu Tuất I,Chậu Tuất,I,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Cân bằng,11,20,20
+212,cg_tuat@2,Chậu Tuất II,Chậu Tuất,II,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Cân bằng,16,30,30
+213,cg_tuat@3,Chậu Tuất III,Chậu Tuất,III,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Cân bằng,22,40,40
+214,cg_tuat@4,Chậu Tuất IV,Chậu Tuất,IV,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Cân bằng,28,50,50
+215,cg_tuat@5,Chậu Tuất V,Chậu Tuất,V,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Cân bằng,33,60,60
+216,cg_hoi@1,Chậu Hợi I,Chậu Hợi,I,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Vàng,9,27,18
+217,cg_hoi@2,Chậu Hợi II,Chậu Hợi,II,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Vàng,13,40,27
+218,cg_hoi@3,Chậu Hợi III,Chậu Hợi,III,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Vàng,18,54,36
+219,cg_hoi@4,Chậu Hợi IV,Chậu Hợi,IV,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Vàng,22,68,45
+220,cg_hoi@5,Chậu Hợi V,Chậu Hợi,V,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Vàng,26,81,54
+221,kylan@1,Chậu Kỳ Lân I,Chậu Kỳ Lân,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,13,27,40
+222,kylan@2,Chậu Kỳ Lân II,Chậu Kỳ Lân,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,18,36,54
+223,kylan@3,Chậu Kỳ Lân III,Chậu Kỳ Lân,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,22,45,68
+224,kylan@4,Chậu Kỳ Lân IV,Chậu Kỳ Lân,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,26,54,81
+225,kylan@5,Chậu Kỳ Lân V,Chậu Kỳ Lân,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,31,63,94
+226,phuonghoang@1,Chậu Phượng Hoàng I,Chậu Phượng Hoàng,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,21,26,26
+227,phuonghoang@2,Chậu Phượng Hoàng II,Chậu Phượng Hoàng,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,29,34,34
+228,phuonghoang@3,Chậu Phượng Hoàng III,Chậu Phượng Hoàng,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,36,42,42
+229,phuonghoang@4,Chậu Phượng Hoàng IV,Chậu Phượng Hoàng,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,43,51,51
+230,phuonghoang@5,Chậu Phượng Hoàng V,Chậu Phượng Hoàng,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,50,60,60
+231,cachep@1,Chậu Cá Chép Hóa Rồng I,Chậu Cá Chép Hóa Rồng,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,13,40,27
+232,cachep@2,Chậu Cá Chép Hóa Rồng II,Chậu Cá Chép Hóa Rồng,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,18,54,36
+233,cachep@3,Chậu Cá Chép Hóa Rồng III,Chậu Cá Chép Hóa Rồng,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,22,68,45
+234,cachep@4,Chậu Cá Chép Hóa Rồng IV,Chậu Cá Chép Hóa Rồng,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,26,81,54
+235,cachep@5,Chậu Cá Chép Hóa Rồng V,Chậu Cá Chép Hóa Rồng,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,31,94,63
+236,cauvong@1,Chậu Cầu Vồng Mây I,Chậu Cầu Vồng Mây,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,21,26,26
+237,cauvong@2,Chậu Cầu Vồng Mây II,Chậu Cầu Vồng Mây,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,29,34,34
+238,cauvong@3,Chậu Cầu Vồng Mây III,Chậu Cầu Vồng Mây,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,36,42,42
+239,cauvong@4,Chậu Cầu Vồng Mây IV,Chậu Cầu Vồng Mây,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,43,51,51
+240,cauvong@5,Chậu Cầu Vồng Mây V,Chậu Cầu Vồng Mây,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,50,60,60
+241,vutru@1,Chậu Hành Tinh I,Chậu Hành Tinh,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,13,27,40
+242,vutru@2,Chậu Hành Tinh II,Chậu Hành Tinh,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,18,36,54
+243,vutru@3,Chậu Hành Tinh III,Chậu Hành Tinh,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,22,45,68
+244,vutru@4,Chậu Hành Tinh IV,Chậu Hành Tinh,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,26,54,81
+245,vutru@5,Chậu Hành Tinh V,Chậu Hành Tinh,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,31,63,94
+246,hoangcung@1,Chậu Hoàng Cung I,Chậu Hoàng Cung,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,13,40,27
+247,hoangcung@2,Chậu Hoàng Cung II,Chậu Hoàng Cung,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,18,54,36
+248,hoangcung@3,Chậu Hoàng Cung III,Chậu Hoàng Cung,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,22,68,45
+249,hoangcung@4,Chậu Hoàng Cung IV,Chậu Hoàng Cung,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,26,81,54
+250,hoangcung@5,Chậu Hoàng Cung V,Chậu Hoàng Cung,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,31,94,63

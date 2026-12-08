@@ -1,0 +1,201 @@
+﻿STT,Mã,Tên cây,Nhóm,Cấp mở khóa,Thời gian lớn (giây),Giá hạt (xu),Giá bán (xu),Kinh nghiệm,Côn trùng
+1,wheat,Lúa mì,grain,1,15,,,,grasshopper
+2,carrot,Cà rốt,root,1,40,,,,caterpillar
+3,waterspinach,Rau muống,leafy,2,15,2,6,1,snail
+4,rice,Lúa nước,grain,2,15,2,5,1,grasshopper
+5,mulberry,Dâu tằm,tree,2,60,,,,moth
+6,tomato,Cà chua,veg,2,90,,,,ladybug
+7,radish,Củ cải trắng,root,3,20,2,6,1,caterpillar
+8,basil,Húng quế,herb,3,20,2,5,1,caterpillar
+9,chili,Ớt,veg,3,30,3,8,2,ladybug
+10,strawberry,Dâu tây,berry,3,180,,,,snail
+11,mustard,Cải xanh,leafy,4,25,3,8,2,snail
+12,greenbean,Đậu que,bean,4,35,3,8,2,ladybug
+13,rose,Hoa hồng,flower,4,35,3,8,2,bee
+14,blueberry,Việt quất,berry,4,40,4,10,2,snail
+15,corn,Ngô,tall,4,300,,,,beetle
+16,sunflower,Hướng dương,flower,4,600,,,,bee
+17,potato,Khoai tây,root,5,25,3,9,2,caterpillar
+18,barley,Lúa mạch,grain,5,30,3,8,2,grasshopper
+19,watermelon,Dưa hấu,melon,5,50,4,10,2,firefly
+20,perilla,Tía tô,herb,6,25,3,8,2,caterpillar
+21,chrysanthemum,Hoa cúc,flower,6,40,4,10,2,bee
+22,sugarcane,Mía,tall,6,50,4,11,2,beetle
+23,pumpkin,Bí ngô,melon,6,1200,,,,firefly
+24,lettuce,Xà lách,leafy,7,20,2,5,1,snail
+25,eggplant,Cà tím,veg,7,45,4,9,2,ladybug
+26,orchid,Hoa lan,flower,7,55,4,9,2,bee
+27,orange,Cam,tree,7,60,5,12,2,moth
+28,cilantro,Rau mùi,herb,8,25,3,7,2,caterpillar
+29,raspberry,Mâm xôi,berry,8,45,4,10,2,snail
+30,sweetpotato,Khoai lang,root,8,50,4,11,2,caterpillar
+31,cloudbloom,Hoa mây,magic,8,2700,,,,butterfly
+32,pea,Đậu Hà Lan,bean,9,50,4,11,2,ladybug
+33,lily,Hoa ly,flower,9,65,5,12,3,bee
+34,lemon,Chanh,tree,9,65,5,14,3,moth
+35,cabbage,Bắp cải,leafy,10,25,3,7,2,snail
+36,bellpepper,Ớt chuông,veg,10,40,4,11,2,ladybug
+37,cantaloupe,Dưa lưới,melon,10,85,6,15,3,firefly
+38,oat,Yến mạch,grain,11,45,4,10,2,grasshopper
+39,banana,Chuối,tall,11,55,4,10,2,beetle
+40,tulip,Tulip,flower,11,80,6,15,3,bee
+41,pomelo,Bưởi,tree,11,110,7,17,3,moth
+42,mint,Bạc hà,herb,12,30,3,9,2,caterpillar
+43,onion,Hành tây,root,12,60,5,12,2,caterpillar
+44,okra,Đậu bắp,veg,12,65,5,14,3,ladybug
+45,grape,Nho,berry,13,60,5,13,2,snail
+46,honeydew,Dưa vàng,melon,13,65,5,12,3,firefly
+47,apple,Táo,tree,13,140,8,23,4,moth
+48,cauliflower,Súp lơ trắng,leafy,14,50,4,10,2,snail
+49,garlic,Tỏi,root,14,65,5,13,3,caterpillar
+50,lavender,Oải hương,flower,14,100,6,14,3,bee
+51,lemongrass,Sả,herb,15,35,3,7,2,caterpillar
+52,millet,Kê,grain,15,65,5,13,3,grasshopper
+53,mungbean,Đậu xanh,bean,15,70,5,13,3,ladybug
+54,pear,Lê,tree,15,155,8,21,4,moth
+55,broccoli,Súp lơ xanh,leafy,16,45,4,10,2,snail
+56,cucumber,Dưa leo,veg,16,75,5,12,3,ladybug
+57,peach,Đào,tree,16,120,7,17,4,moth
+58,ginger,Gừng,root,17,85,6,14,3,caterpillar
+59,maiflower,Hoa mai,flower,17,90,6,15,3,bee
+60,bottlegourd,Bầu,melon,17,120,7,16,4,firefly
+61,papaya,Đu đủ,tall,18,100,6,14,3,beetle
+62,peachblossom,Hoa đào,flower,18,105,7,17,3,bee
+63,blackberry,Dâu đen,berry,18,135,8,20,4,snail
+64,plum,Mận,tree,18,165,9,24,4,moth
+65,napa,Cải thảo,leafy,19,65,5,13,3,snail
+66,soybean,Đậu nành,bean,19,105,7,18,3,ladybug
+67,bittermelon,Khổ qua,veg,19,130,8,22,4,ladybug
+68,chives,Hẹ,herb,20,65,5,13,3,caterpillar
+69,lotus,Hoa sen,flower,20,160,9,25,4,bee
+70,mango,Xoài,tree,20,195,10,28,5,moth
+71,amaranth,Rau dền,leafy,21,75,5,12,3,snail
+72,sorghum,Cao lương,grain,21,85,6,15,3,grasshopper
+73,turmeric,Nghệ,root,21,85,6,17,3,caterpillar
+74,passionfruit,Chanh dây,melon,22,135,8,21,4,firefly
+75,cranberry,Nam việt quất,berry,22,180,9,21,5,snail
+76,guava,Ổi,tree,22,190,10,27,5,moth
+77,lychee,Vải,tree,22,190,10,28,5,moth
+78,scallion,Hành lá,herb,23,85,6,16,3,caterpillar
+79,luffa,Mướp,veg,23,150,8,23,4,ladybug
+80,peanut,Lạc,bean,23,160,9,24,4,ladybug
+81,malabar,Mồng tơi,leafy,24,105,7,18,3,snail
+82,waterlily,Hoa súng,flower,24,165,9,25,4,bee
+83,pineapple,Dứa,tall,24,200,10,24,5,beetle
+84,beet,Củ dền,root,25,125,7,20,4,caterpillar
+85,hydrangea,Cẩm tú cầu,flower,25,205,10,28,5,bee
+86,kiwi,Kiwi,berry,25,225,11,29,5,snail
+87,dill,Thì là,herb,26,105,7,19,3,caterpillar
+88,rye,Lúa mạch đen,grain,26,115,7,19,4,grasshopper
+89,zucchini,Bí ngòi,veg,26,165,9,25,4,ladybug
+90,longan,Nhãn,tree,26,365,14,40,7,moth
+91,dahlia,Thược dược,flower,27,240,11,30,5,bee
+92,dragonfruit,Thanh long,melon,27,340,14,32,6,firefly
+93,rambutan,Chôm chôm,tree,27,395,15,37,7,moth
+94,spinach,Rau chân vịt,leafy,28,140,8,19,4,snail
+95,cassava,Sắn,root,28,195,10,24,5,caterpillar
+96,rainbowflower,Hoa cầu vồng,magic,28,535,18,45,8,butterfly
+97,redbean,Đậu đỏ,bean,29,225,11,29,5,ladybug
+98,cherrytomato,Cà chua bi,veg,29,245,11,31,5,ladybug
+99,gooseberry,Lý gai,berry,29,280,12,32,6,snail
+100,mangosteen,Măng cụt,tree,29,450,16,42,7,moth
+101,quinoa,Diêm mạch,grain,30,220,10,26,5,grasshopper
+102,carnation,Cẩm chướng,flower,30,295,13,35,6,bee
+103,startree,Cây sao,magic,30,660,21,48,9,butterfly
+104,hibiscus,Dâm bụt,flower,31,280,12,31,6,bee
+105,taro,Khoai môn,root,31,320,13,36,6,caterpillar
+106,gac,Gấc,melon,31,465,17,47,8,firefly
+107,rosemary,Hương thảo,herb,32,205,10,23,5,caterpillar
+108,bambooshoot,Măng tre,tall,32,395,15,39,7,beetle
+109,durian,Sầu riêng,tree,32,660,21,57,9,moth
+110,bokchoy,Cải chíp,leafy,33,200,10,23,5,snail
+111,blackbean,Đậu đen,bean,33,250,11,27,5,ladybug
+112,capao,Cà pháo,veg,33,275,12,33,6,ladybug
+113,jackfruit,Mít,tree,33,450,16,39,7,moth
+114,thyme,Cỏ xạ hương,herb,34,160,9,22,4,caterpillar
+115,custardapple,Na,tree,34,530,18,49,8,moth
+116,glowshroom,Nấm phát sáng,magic,34,900,25,69,11,butterfly
+117,goji,Kỷ tử,berry,35,515,18,52,8,snail
+118,spiderlily,Bỉ ngạn,flower,35,540,18,47,8,bee
+119,persimmon,Hồng,tree,35,545,19,48,8,moth
+120,kale,Cải xoăn,leafy,36,215,10,28,5,snail
+121,kohlrabi,Su hào,root,36,430,16,41,7,caterpillar
+122,yellowpepper,Ớt chuông vàng,veg,36,525,18,48,8,ladybug
+123,butternut,Bí hồ lô,melon,36,600,20,54,9,firefly
+124,buckwheat,Kiều mạch,grain,37,390,15,36,7,grasshopper
+125,jicama,Củ đậu,root,37,525,18,48,8,caterpillar
+126,iceflower,Hoa băng,magic,37,900,25,59,11,butterfly
+127,jasmine,Hoa nhài,flower,38,565,19,52,8,bee
+128,sesame,Vừng,tall,38,590,19,47,9,beetle
+129,pomegranate,Lựu,tree,38,1080,29,72,12,moth
+130,rauram,Rau răm,herb,39,365,14,37,7,caterpillar
+131,redcurrant,Lý chua đỏ,berry,39,595,20,47,9,snail
+132,starfruit,Khế,tree,39,780,23,53,10,moth
+133,katuk,Rau ngót,leafy,40,335,14,38,6,snail
+134,artichoke,Atisô,veg,40,545,19,51,8,ladybug
+135,marigold,Vạn thọ,flower,40,560,19,52,8,bee
+136,firedragonfruit,Quả rồng lửa,magic,40,1380,33,81,14,butterfly
+137,lentil,Đậu lăng,bean,41,720,22,54,10,ladybug
+138,tamarind,Me,tree,41,780,23,60,10,moth
+139,yellowwatermelon,Dưa hấu ruột vàng,melon,41,900,25,64,11,firefly
+140,stickyrice,Nếp cái hoa vàng,grain,42,350,14,33,7,grasshopper
+141,daisy,Cúc họa mi,flower,42,720,22,62,10,bee
+142,goldenapple,Táo vàng,magic,42,1500,35,90,15,butterfly
+143,purpleyam,Khoai mỡ,root,43,720,22,53,10,caterpillar
+144,chayote,Su su,veg,43,780,23,66,10,ladybug
+145,coconut,Dừa,tree,43,960,26,74,11,moth
+146,diepca,Diếp cá,herb,44,580,19,53,9,caterpillar
+147,celery,Cần tây,leafy,44,590,19,49,9,snail
+148,bougainvillea,Hoa giấy,flower,44,1140,30,69,12,bee
+149,immortalpeach,Đào tiên,magic,44,1440,34,98,14,butterfly
+150,shallot,Hành tím,root,45,600,20,49,9,caterpillar
+151,elderberry,Cơm cháy,berry,45,900,25,64,11,snail
+152,cacao,Ca cao,tree,45,1740,39,95,16,moth
+153,aloe,Nha đam,herb,46,525,18,48,8,caterpillar
+154,chickpea,Đậu gà,bean,46,840,24,69,11,ladybug
+155,gerbera,Đồng tiền,flower,46,900,25,61,11,bee
+156,blacktomato,Cà chua đen,veg,47,840,24,57,11,ladybug
+157,kiwano,Dưa sừng,melon,47,1260,31,89,13,firefly
+158,cotton,Bông,tall,47,1500,35,92,15,beetle
+159,moonflower,Hoa trăng,magic,47,2880,53,126,21,butterfly
+160,leek,Tỏi tây,leafy,48,840,24,67,11,snail
+161,coffee,Cà phê,tree,48,1980,42,109,17,moth
+162,cottoncandy,Cây kẹo bông,magic,48,2820,52,147,21,butterfly
+163,lotusroot,Ngó sen,root,49,840,24,59,11,caterpillar
+164,blackrice,Gạo cẩm,grain,49,900,25,71,11,grasshopper
+165,lilyvalley,Linh lan,flower,49,1080,29,79,12,bee
+166,hornchili,Ớt sừng,veg,50,1080,29,67,12,ladybug
+167,greengrape,Nho xanh,berry,50,1860,40,92,16,snail
+168,tea,Chè,tree,50,2160,44,114,18,moth
+169,asparagus,Măng tây,leafy,51,960,26,67,11,snail
+170,wingedbean,Đậu rồng,bean,51,1680,38,91,15,ladybug
+171,crystalmelon,Dưa pha lê,magic,51,2580,49,122,20,butterfly
+172,apricot,Mơ,tree,51,2880,53,136,21,moth
+173,stevia,Cỏ ngọt,herb,52,1080,29,72,12,caterpillar
+174,ginseng,Nhân sâm,root,52,1380,33,93,14,caterpillar
+175,minipumpkin,Bí ngô tí hon,melon,52,1620,37,93,15,firefly
+176,camellia,Trà mi,flower,53,1740,39,90,16,bee
+177,cherry,Anh đào,tree,53,3000,54,149,21,moth
+178,amethystgrape,Nho thạch anh,magic,53,4740,72,202,27,butterfly
+179,peony,Mẫu đơn,flower,54,1680,38,109,15,bee
+180,bayberry,Thanh mai,berry,54,1860,40,95,16,snail
+181,flax,Lanh,tall,54,2340,46,125,19,beetle
+182,wintermelon,Bí đao,veg,55,1740,39,111,16,ladybug
+183,snakemelon,Dưa gang,melon,55,2100,43,109,17,firefly
+184,fig,Sung,tree,55,2700,51,126,20,moth
+185,phoenixflower,Hoa phượng hoàng,magic,55,3720,62,156,24,butterfly
+186,magnolia,Ngọc lan,flower,56,2100,43,125,17,bee
+187,avocado,Bơ,tree,56,3360,58,154,23,moth
+188,lingzhi,Linh chi,magic,56,4440,69,174,26,butterfly
+189,starapple,Vú sữa,tree,57,4020,65,151,25,moth
+190,kumquat,Quất,tree,57,4560,71,182,27,moth
+191,snowlotus,Hoa tuyết liên,magic,57,4740,72,177,27,butterfly
+192,goldenrice,Lúa vàng ròng,magic,58,4320,68,168,26,butterfly
+193,cloudfruit,Quả mây,magic,58,4800,73,172,28,butterfly
+194,cookietree,Cây bánh quy,magic,58,5040,75,215,28,butterfly
+195,angelbloom,Hoa thiên thần,magic,58,5340,78,218,29,butterfly
+196,meteorchili,Ớt sao băng,magic,59,4680,72,176,27,butterfly
+197,magicpumpkin,Bí ngô ma thuật,magic,59,6480,88,229,32,butterfly
+198,gemflower,Hoa đá quý,magic,59,7080,93,229,34,butterfly
+199,chimeplant,Cây chuông gió,magic,60,5700,81,196,30,butterfly
+200,timeflower,Hoa thời gian,magic,60,6780,91,230,33,butterfly

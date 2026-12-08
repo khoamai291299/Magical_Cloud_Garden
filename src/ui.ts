@@ -1,14 +1,14 @@
 import Phaser from 'phaser';
 import {
   ACHS, CROP, CROPS, FLOORS, GAME_NAME, GOODS, HELPERS, MAT_LIST, POT_TIERS, RECIPES, SOILS, VERSION, W, itemName, itemSell, speedUpCost, storageUpgradeCost, xpToNext,
-  BUGS, BUG, CROP_BUG, DECOR, DECORS, EVENT_POT, EVENT_POTS, NET_PACK, POT_SETS, UNLOCK_MATS, currentCg, currentZd, eventGrade, eventPrice, gradeFx, inSeason, matName, potTexKey, type PotFx,
-  FORGE, FORGE_MATS, MAX_PLUS, evBase, evPlus,
+  BUGS, BUG, CROP_BUG, DECOR, DECORS, NET_PACK, POT_SETS, UNLOCK_MATS, eventGrade, eventFx, matName, potTexKey, itemTex, CROP_CATALOG, hasCropArt, type PotFx,
+  FORGE, FORGE_MATS, MAX_LEVEL, ROMAN, FAMILIES, FAMILY, EVENT_TASKS, EVENT_SHOP, famSchedule, evFam, evKey, evLevel, evName, famLive, liveEvents, potArtLevel, type LiveEvent,
 } from './config';
 import {
   S, achClaimable, achState, canDeliver, canUnlockFloor, cap, claimAch, claimMail, dailyLogin, deliver, invCount, on, progress,
   remaining, resetGame, ripeCount, save, sell, sendMail, setTut, skipOrder, speedUp, tickOrders, unlockFloor, upgradeStorage,
   buildState, canCraft, collectCraft, hireHelper, speedCraft, startCraft, toggleHelper, upgradePot, upgradeSoil,
-  buyDecor, buyEventPot, buyNets, decorCount, placeDecor, placeEventPot, potFx,
+  buyDecor, buyNets, decorCount, placeDecor, placeEventPot, potFx, claimEventGift, claimEventTask, eventBuy, eventState, eventBadge, giftTaken,
   buyForgeMat, forgeKey, forgePot, forgeRate, type ForgeTarget,
   type Reward,
 } from './state';
@@ -21,7 +21,7 @@ const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySe
 
 // Hình vẽ tay trong /assets (WebP)
 const img = (n: string, cls = '') => `<img src="assets/${n}.webp" alt="" draggable="false" class="${cls}">`;
-const itemSVG = (id: string) => img('item_' + id);
+const itemSVG = (id: string) => img(itemTex(id));
 const matSVG = (id: string) => img('mat_' + id);
 const ICON_FILE: Record<string, string> = { trophy: 'ic_trophy', mail: 'ic_mail', gift: 'ic_gift', truck: 'ic_cart', grid: 'ic_crate', friends: 'ic_friends', shop: 'ic_shop', seeds: 'ic_seeds', gear: 'ic_gear', crate: 'ic_crate', lock: 'lock' };
 const icon = (id: string) => id === 'up' || id === 'hand' ? (id === 'hand' ? img('hand') : wrapSvg('up', ICONS.up)) : img(ICON_FILE[id] ?? id);
@@ -86,6 +86,7 @@ export function initUI(g: Phaser.Game) {
       <button class="hb npc-btn" id="b-orders"><div class="ic">${GAU()}</div><span class="lb out">Giao hàng</span><span class="timer" id="t-orders"></span><i class="badge" id="bd-orders"></i></button>
       <button class="hb npc-btn" id="b-guide"><div class="ic">${MAY()}</div><span class="lb out">Bé Mây</span></button>
     </div>
+    <div class="col col-ev" id="evcol"></div>
     <div class="col col-rb">
       <button class="hb big" id="b-shop"><div class="ic">${icon('shop')}</div><span class="lb out">Cửa hàng</span></button>
     </div>
@@ -161,6 +162,7 @@ function renderHud() {
   $('#coins b').textContent = fmt(S.coins);
   $('#gems b').textContent = fmt(S.gems);
   $('#nets b').textContent = fmt(S.nets);
+  renderEventCol();
   $('#nets').classList.toggle('warn', S.nets <= 0);
   if (lastCoins >= 0 && S.coins < lastCoins) flash('#coins', 'down');
   if (lastGems >= 0 && S.gems < lastGems) flash('#gems', 'down');
@@ -636,8 +638,9 @@ function fxHTML(f: PotFx) {
   return `<span class="fx">⏱ -${pct(f.speed)}</span><span class="fx">${STAR()}+${pct(f.xp)}</span><span class="fx">${COIN()}+${pct(f.gold)}</span>`;
 }
 const stars = (g: number) => `<span class="gstars">${'★'.repeat(Math.min(6, g))}${g > 6 ? `<i>+${g - 6}</i>` : ''}</span>`;
-const evName = (key: string) => `${EVENT_POT[evBase(key)].name}${evPlus(key) ? ` <b class="plus">+${evPlus(key)}</b>` : ''}`;
-const evImg = (key: string) => img('pot_' + evBase(key));
+// ảnh chậu sự kiện; dòng chưa có hình bậc cao thì thêm hào quang theo bậc
+const evImg = (key: string) => img(potTexKey(0, key), `lvl${Math.max(0, evLevel(key) - potArtLevel(key))}`);
+const lvTag = (key: string) => `<span class="pl out">${ROMAN[evLevel(key)]}</span>`;
 function potHeader(fi: number, pi: number) {
   const p = S.floors[fi].pots[pi];
   const name = p.ev ? evName(p.ev) : POT_TIERS[p.pt ?? 0].name;
@@ -663,12 +666,12 @@ function openPotUpgrade(fi: number, pi: number, tab = potTab) {
       ${nt ? `<button class="btn green wide" id="pu-pot" ${S.level < nt.level ? 'disabled' : ''}>${S.level < nt.level ? `Cần cấp ${nt.level} để lên ${nt.name}` : `Nâng lên ${nt.name} · ${costHTML(nt)}`}</button>` : '<p class="txt">Chậu đã đạt cấp cao nhất!</p>'}`;
   } else if (tab === 'event') {
     const owned = Object.entries(S.potInv).filter(([, n]) => n > 0);
-    const cur = p.ev ? `<div class="evcur">${evImg(p.ev)}<div><b>${evName(p.ev)}</b> ${stars(eventGrade(p.ev))}<div class="fxs">${fxHTML(gradeFx(eventGrade(p.ev)))}</div></div>
-      <div class="cols" style="gap:.3em;flex:none">${evPlus(p.ev) < MAX_PLUS ? '<button class="btn sm purple" id="ev-forge">Nâng cấp</button>' : ''}<button class="btn sm" id="ev-off">Cất vào kho</button></div></div>` : '';
-    inner = `${cur}<p class="txt">Chậu sự kiện giúp cây <b>chín nhanh hơn</b>, thêm <b>kinh nghiệm & xu</b> theo bậc sao. Chậu con giáp của năm và cung hoàng đạo của tháng được <b>+1 sao</b>.</p>
-      ${owned.length ? `<div class="grid evgrid">${owned.map(([id, n]) => `<button class="slot ev" data-ev="${id}">${evImg(id)}<span class="n out">x${n}</span>${evPlus(id) ? `<span class="pl out">+${evPlus(id)}</span>` : ''}${stars(eventGrade(id))}</button>`).join('')}</div>`
-        : `<div class="empty">${img('pot_noel1')}Chưa có chậu sự kiện nào.</div>`}
-      <div class="cols" style="gap:.4em"><button class="btn blue wide" id="ev-shop">Mua chậu sự kiện</button><button class="btn purple wide" id="ev-lo">Lò nâng cấp chậu</button></div>`;
+    const cur = p.ev ? `<div class="evcur">${evImg(p.ev)}<div><b>${evName(p.ev)}</b> ${stars(eventGrade(p.ev))}<div class="fxs">${fxHTML(eventFx(p.ev))}</div></div>
+      <div class="cols" style="gap:.3em;flex:none">${evLevel(p.ev) < MAX_LEVEL && famLive(evFam(p.ev)) ? '<button class="btn sm purple" id="ev-forge">Nâng bậc</button>' : ''}<button class="btn sm" id="ev-off">Cất vào kho</button></div></div>` : '';
+    inner = `${cur}<p class="txt">Chậu sự kiện (bậc I–V) giúp cây <b>chín nhanh hơn</b>, thêm <b>kinh nghiệm & xu</b>. Nhận chậu bậc I khi tham gia sự kiện giới hạn; chỉ nâng bậc được khi sự kiện của dòng chậu đó đang diễn ra.</p>
+      ${owned.length ? `<div class="grid evgrid">${owned.map(([id, n]) => `<button class="slot ev" data-ev="${id}">${evImg(id)}<span class="n out">x${n}</span>${lvTag(id)}${stars(eventGrade(id))}</button>`).join('')}</div>`
+        : `<div class="empty">${img('pot_noel_1')}Chưa có chậu sự kiện nào.</div>`}
+      <div class="cols" style="gap:.4em"><button class="btn blue wide" id="ev-shop">Sự kiện đang diễn ra</button><button class="btn purple wide" id="ev-lo">Lò nâng cấp chậu</button></div>`;
   } else {
     const soilRow = SOILS.map((so, i) => {
       const locked = S.level < so.level;
@@ -695,7 +698,7 @@ function openPotUpgrade(fi: number, pi: number, tab = potTab) {
   });
   $('#card').querySelectorAll<HTMLButtonElement>('[data-ev]').forEach(b => b.onclick = () => {
     const id = b.dataset.ev!;
-    if (placeEventPot(fi, pi, id).ok) { sfx.unlock(); toast(`Đã đặt ${EVENT_POT[evBase(id)].name}!`, 'ok'); openPotUpgrade(fi, pi); }
+    if (placeEventPot(fi, pi, id).ok) { sfx.unlock(); toast(`Đã đặt ${evName(id)}!`, 'ok'); openPotUpgrade(fi, pi); }
   });
   const fg = document.getElementById('ev-forge');
   if (fg) fg.onclick = () => { sfx.click(); openForge({ kind: 'slot', fi, pi }); };
@@ -704,14 +707,14 @@ function openPotUpgrade(fi: number, pi: number, tab = potTab) {
   const off = document.getElementById('ev-off');
   if (off) off.onclick = () => { placeEventPot(fi, pi, null); sfx.click(); openPotUpgrade(fi, pi); };
   const es = document.getElementById('ev-shop');
-  if (es) es.onclick = () => { sfx.click(); openShop('pots'); };
+  if (es) es.onclick = () => { sfx.click(); openEvent(); };
 }
 
 // ================= CỬA HÀNG (hạt · chậu sự kiện · trang trí · dụng cụ) =================
-type ShopTab = 'seeds' | 'pots' | 'decor' | 'tools';
+type ShopTab = 'seeds' | 'pots' | 'decor' | 'tools' | 'book';
 function shopTabs(on: ShopTab) {
   const t = (id: ShopTab, ic: string) => `<button class="tab ${on === id ? 'on' : ''}" data-shop="${id}">${img(ic)}</button>`;
-  return `<div class="tabs">${t('seeds', 'ic_seeds')}${t('pots', 'pot_t5')}${t('decor', 'dc_pinwheel_head')}${t('tools', 'ic_net')}</div>`;
+  return `<div class="tabs">${t('seeds', 'ic_seeds')}${t('book', 'ripe_sunflower')}${t('pots', 'pot_t5')}${t('decor', 'dc_pinwheel_head')}${t('tools', 'ic_net')}</div>`;
 }
 function bindShopTabs() {
   $('#card').querySelectorAll<HTMLButtonElement>('[data-shop]').forEach(b => b.onclick = () => { sfx.click(); openShop(b.dataset.shop as ShopTab); });
@@ -721,22 +724,27 @@ function openShop(tab: ShopTab = 'seeds') {
   if (tab === 'seeds') { openSeeds(); return; }
   let body = '', title = '';
   if (tab === 'pots') {
-    title = 'Chậu sự kiện';
+    title = 'Bộ sưu tập chậu sự kiện';
     const sets = Object.keys(POT_SETS);
-    if (!sets.includes(potSet)) potSet = sets.find(k => POT_SETS[k].months && inSeason(EVENT_POTS.find(p => p.set === k)!.id)) ?? 'cg';
-    const seg = `<div class="seg">${sets.map(k => { const live = POT_SETS[k].months && inSeason(EVENT_POTS.find(p => p.set === k)!.id);
-      return `<button class="${k === potSet ? 'on' : ''}" data-set="${k}">${POT_SETS[k].name}${live ? ' <i class="live">●</i>' : ''}</button>`; }).join('')}</div>`;
-    const list = EVENT_POTS.filter(p => p.set === potSet);
-    const live = !POT_SETS[potSet].months || inSeason(list[0].id);
-    const note = POT_SETS[potSet].months ? (live ? 'Sự kiện <b>đang diễn ra</b>, giá ưu đãi!' : 'Ngoài mùa sự kiện: chỉ bán bằng kim cương, giá gấp đôi.')
-      : potSet === 'cg' ? `Năm nay là năm <b>${EVENT_POT[currentCg()].name.replace('Chậu ', '')}</b>, chậu này được +1 sao.` : `Tháng này thuộc cung <b>${EVENT_POT[currentZd()].name.replace('Chậu ', '')}</b>, chậu này được +1 sao.`;
-    body = `<div class="inner">${seg}<p class="txt">${note}</p><div class="grid evshop">${list.map(p => {
-      const c = eventPrice(p.id); const g = eventGrade(p.id); const lock = S.level < p.level; const have = S.potInv[p.id] ?? 0;
-      return `<div class="evcard ${lock ? 'lock' : ''} ${g > p.grade ? 'hot' : ''}"><div class="slot wide">${img('pot_' + p.id)}${have ? `<span class="n out">x${have}</span>` : ''}</div>
-        <b>${p.name}</b>${stars(g)}<div class="fxs">${fxHTML(gradeFx(g))}</div>
-        <button class="btn sm ${lock ? 'grey' : 'green'}" data-buy="${p.id}">${lock ? `Cấp ${p.level}` : costHTML(c)}</button></div>`; }).join('')}</div>
-      <div class="cols" style="gap:.4em;align-items:center"><p class="txt" style="font-size:.6em;flex:1">Mua xong, chạm vào một chậu trên tầng mây → <b>Đổi chậu</b> → <b>Chậu sự kiện</b> để đặt.</p>
-      <button class="btn purple sm" id="go-forge">Lò nâng cấp chậu</button></div></div>`;
+    if (!sets.includes(potSet)) potSet = FAMILY[liveEvents()[0]?.fams[0]]?.set ?? 'zd';
+    const live = new Set(liveEvents().flatMap(e => e.fams));
+    const seg = `<div class="seg">${sets.map(k => `<button class="${k === potSet ? 'on' : ''}" data-set="${k}">${POT_SETS[k]}${FAMILIES.some(f => f.set === k && live.has(f.id)) ? ' <i class="live">●</i>' : ''}</button>`).join('')}</div>`;
+    const owned = (fam: string) => { let best = 0, n = 0; for (const [k, c] of Object.entries(S.potInv)) if (evFam(k) === fam && c > 0) { n += c; best = Math.max(best, evLevel(k)); }
+      S.floors.forEach(f => f.pots.forEach(p => { if (p.ev && evFam(p.ev) === fam) { n++; best = Math.max(best, evLevel(p.ev)); } })); return { n, best }; };
+    body = `<div class="inner">${seg}<p class="txt">Chậu sự kiện <b>không bán</b>: nhận bậc I khi tham gia sự kiện giới hạn, nâng bậc II–V ở Lò nâng cấp trong thời gian sự kiện.</p>
+      <div class="grid evshop">${FAMILIES.filter(f => f.set === potSet).map(f => { const o = owned(f.id); const on = live.has(f.id);
+        const lv = Math.max(1, o.best);
+        return `<div class="evcard ${o.n ? '' : 'lock'} ${on ? 'hot' : ''}"><div class="slot wide">${evImg(evKey(f.id, lv))}${o.n ? `<span class="n out">x${o.n}</span>` : ''}${o.n ? lvTag(evKey(f.id, lv)) : ''}</div>
+          <b>${f.name}</b><div class="lvdots">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= o.best ? 'on' : ''}">${ROMAN[i]}</i>`).join('')}</div>
+          ${on ? '<button class="btn sm green" data-goev="1">Đang diễn ra</button>' : `<small class="sched">${schedText(f.id)}</small>`}</div>`; }).join('')}</div></div>`;
+  } else if (tab === 'book') {
+    title = 'Sổ tay cây trồng';
+    const have = CROP_CATALOG.filter(c => hasCropArt(c.id)).length;
+    const fmtG = (g: number) => g < 60 ? `${g}s` : g < 3600 ? `${Math.round(g / 60)}p` : `${+(g / 3600).toFixed(1)}g`;
+    body = `<div class="inner"><p class="txt">${CROP_CATALOG.length} loại cây, mở khóa dần tới cấp ${CROP_CATALOG[CROP_CATALOG.length - 1].unlock}. Đã có hình: ${have}; cây "đang vẽ" sẽ vào vườn khi có hình.</p>
+      <div class="grid book">${CROP_CATALOG.map(c => { const art = hasCropArt(c.id); const lock = c.unlock > S.level;
+        return `<div class="bk ${lock ? 'lock' : ''} ${art ? '' : 'wip'}"><div class="slot">${art ? img('ripe_' + c.id) : '<span class="q">?</span>'}<span class="lvq out">Cấp ${c.unlock}</span></div>
+          <b>${c.name}</b><small>⏱ ${fmtG(c.grow)} · ${COIN()}${c.sell}</small>${art ? '' : '<small class="wiptag">đang vẽ</small>'}</div>`; }).join('')}</div></div>`;
   } else if (tab === 'decor') {
     title = 'Nhà trang trí';
     body = `<div class="inner"><p class="txt">Treo đồ trang trí ngay dưới mỗi tầng mây (6 chỗ, thẳng hàng với chậu). Mỗi món giúp tầng đó <b>+3% xu</b> khi thu hoạch.</p>
@@ -759,12 +767,7 @@ function openShop(tab: ShopTab = 'seeds') {
   openModal(panel(title, body, { extra: shopTabs(tab) }), 'shop');
   bindShopTabs();
   $('#card').querySelectorAll<HTMLButtonElement>('[data-set]').forEach(b => b.onclick = () => { sfx.click(); potSet = b.dataset.set!; openShop('pots'); });
-  $('#card').querySelectorAll<HTMLButtonElement>('[data-buy]').forEach(b => b.onclick = () => {
-    const id = b.dataset.buy!; const r = buyEventPot(id);
-    void forgeKey;
-    if (r.ok) { sfx.unlock(); coinBurst(b, 4); toast(`Đã mua ${EVENT_POT[id].name}!`, 'ok'); setTimeout(() => openShop('pots'), 300); }
-    else { sfx.deny(); toast(r.reason === 'level' ? `Cần cấp ${EVENT_POT[id].level}` : 'Không đủ xu hoặc kim cương', 'warn'); }
-  });
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-goev]').forEach(b => b.onclick = () => { sfx.click(); openEvent(); });
   $('#card').querySelectorAll<HTMLButtonElement>('[data-dbuy]').forEach(b => b.onclick = () => {
     const id = b.dataset.dbuy!; const r = buyDecor(id);
     if (r.ok) { sfx.unlock(); toast(`Đã mua ${DECOR[id].name}!`, 'ok'); setTimeout(() => openShop('decor'), 250); }
@@ -773,9 +776,70 @@ function openShop(tab: ShopTab = 'seeds') {
   $('#card').querySelectorAll<HTMLButtonElement>('[data-fm]').forEach(b => b.onclick = () => {
     if (buyForgeMat(b.dataset.fm!).ok) { sfx.coin(); toast(`+1 ${matName(b.dataset.fm!)}`, 'ok'); openShop('tools'); } else { sfx.deny(); toast('Không đủ kim cương', 'warn'); }
   });
-  const gf = document.getElementById('go-forge'); if (gf) gf.onclick = () => { sfx.click(); openForge(null); };
   const bn = document.getElementById('buy-net');
   if (bn) bn.onclick = () => { if (buyNets().ok) { sfx.coin(); toast(`+${NET_PACK.n} vợt`, 'ok'); openShop('tools'); } else { sfx.deny(); toast('Không đủ xu', 'warn'); } };
+}
+
+// ================= SỰ KIỆN GIỚI HẠN =================
+const schedText = (fam: string) => famSchedule(fam);
+function leftText(ms: number) {
+  const m = Math.max(0, Math.floor(ms / 60000)); const d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mi = m % 60;
+  return d ? `${d}n ${h}g` : h ? `${h}g ${mi}p` : `${mi}p`;
+}
+let evColKey = '';
+function renderEventCol() {
+  const col = document.getElementById('evcol'); if (!col) return;
+  const evs = liveEvents();
+  const key = evs.map(e => e.id).join('|');
+  if (key !== evColKey) {
+    evColKey = key;
+    col.innerHTML = evs.map(e => `<button class="hb evb" data-evo="${e.id}"><div class="ic">${img(potTexKey(0, evKey(e.fams[0], 1)))}</div><span class="timer"></span><i class="badge"></i></button>`).join('');
+    col.querySelectorAll<HTMLButtonElement>('[data-evo]').forEach(b => b.onclick = () => { sfx.click(); openEvent(b.dataset.evo); });
+  }
+  evs.forEach((e, i) => {
+    const b = col.children[i] as HTMLElement; if (!b) return;
+    (b.querySelector('.timer') as HTMLElement).textContent = leftText(e.end - Date.now());
+    const st = eventState(e);
+    const n = e.fams.filter(f => !giftTaken(e, f)).length + EVENT_TASKS.filter(t => !st.done.includes(t.id) && (st.prog[t.id] ?? 0) >= t.n).length;
+    (b.querySelector('.badge') as HTMLElement).textContent = n ? String(n) : '';
+  });
+  void eventBadge;
+}
+let evSel = '';
+function openEvent(id?: string) {
+  const evs = liveEvents();
+  if (!evs.length) { toast('Hiện chưa có sự kiện nào, quay lại sau nhé!', 'info'); return; }
+  if (id) evSel = id;
+  const ev: LiveEvent = evs.find(e => e.id === evSel) ?? evs[0];
+  evSel = ev.id;
+  const st = eventState(ev);
+  const seg = evs.length > 1 ? `<div class="seg">${evs.map(e => `<button class="${e.id === ev.id ? 'on' : ''}" data-evs="${e.id}">${e.name}</button>`).join('')}</div>` : '';
+  const tasks = EVENT_TASKS.map(t => { const v = Math.min(t.n, st.prog[t.id] ?? 0); const done = st.done.includes(t.id);
+    return `<div class="row etask"><div class="tx"><b>${t.name}</b><div class="pbar"><i style="width:${v / t.n * 100}%"></i><span>${v}/${t.n}</span></div></div>
+      <div class="erw"><span>${img('ev_token', 'tk')}${t.reward.token}</span>${Object.entries(t.reward.mats).map(([k, n]) => `<span>${matSVG(k)}${n}</span>`).join('')}</div>
+      <button class="btn sm ${done ? 'grey' : v >= t.n ? 'green' : 'grey'}" data-et="${t.id}" ${done ? 'disabled' : ''}>${done ? 'Đã nhận' : 'Nhận'}</button></div>`; }).join('');
+  const shop = EVENT_SHOP.map((it, i) => `<button class="slot eshop" data-eb="${i}">${matSVG(it.id)}<span class="n out">x${it.n}</span><span class="price">${img('ev_token', 'tk')}${it.cost}</span></button>`).join('');
+  const body = `<div class="inner">${seg}
+    <div class="evhead"><b>${ev.name}</b><small>Còn lại ${leftText(ev.end - Date.now())}</small><button class="btn purple sm" id="ev-forge2">Lò nâng bậc</button></div>
+    ${ev.fams.map(fid => { const fam = FAMILY[fid]; return `<div class="evbanner"><div class="evpots">${[1, 2, 3, 4, 5].map(l => `<div class="ep ${l === 1 ? 'first' : ''}">${evImg(evKey(fid, l))}<small>${ROMAN[l]}</small></div>`).join('')}</div>
+      <div class="evinfo"><b>${fam.name}</b>${giftTaken(ev, fid) ? `<span class="got">Đã nhận bậc I</span>` : `<button class="btn green sm" data-gift="${fid}">Nhận ${fam.name} I</button>`}</div></div>`; }).join('')}
+    <h4 class="sec">Nhiệm vụ sự kiện · ${img('ev_token', 'tk')} <b>${st.token}</b> xu sự kiện</h4><div class="list">${tasks}</div>
+    <h4 class="sec">Đổi xu sự kiện lấy nguyên liệu lò</h4><div class="grid eshops">${shop}</div></div>`;
+  openModal(panel('Sự kiện giới hạn', body), 'event');
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-evs]').forEach(b => b.onclick = () => { sfx.click(); openEvent(b.dataset.evs); });
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-gift]').forEach(b => b.onclick = () => {
+    const fid = b.dataset.gift!;
+    if (claimEventGift(ev, fid).ok) { sfx.level(); bridge.scene.confetti(); toast(`Nhận ${FAMILY[fid].name} I! Chạm vào chậu trên tầng mây → Đổi chậu → Chậu sự kiện để đặt`, 'ok'); openEvent(ev.id); }
+  });
+  $('#ev-forge2').onclick = () => { sfx.click(); openForge(null); };
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-et]').forEach(b => b.onclick = () => {
+    const r = claimEventTask(ev, b.dataset.et!);
+    if (r.ok) { sfx.coin(); toast('Nhận thưởng nhiệm vụ!', 'ok'); openEvent(ev.id); } else { sfx.deny(); toast('Chưa hoàn thành nhiệm vụ', 'info'); }
+  });
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-eb]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.eb!; const r = eventBuy(ev, i);
+    if (r.ok) { sfx.coin(); toast(`+${EVENT_SHOP[i].n} ${matName(EVENT_SHOP[i].id)}`, 'ok'); openEvent(ev.id); } else { sfx.deny(); toast('Chưa đủ xu sự kiện', 'warn'); }
+  });
 }
 
 // ================= LÒ NÂNG CẤP CHẬU SỰ KIỆN =================
@@ -793,14 +857,16 @@ function openForge(t: ForgeTarget | null | undefined = forgeT) {
   let inner = '';
   if (!key) {
     const placed: { fi: number; pi: number; key: string }[] = [];
-    S.floors.forEach((f, fi) => f.open && f.pots.forEach((p, pi) => { if (p.ev && evPlus(p.ev) < MAX_PLUS) placed.push({ fi, pi, key: p.ev }); }));
-    inner = `<p class="txt">Chọn chiếc chậu sự kiện muốn nâng cấp:</p>
-      <div class="grid evgrid">${placed.map(x => `<button class="slot ev" data-ft="s:${x.fi}:${x.pi}">${evImg(x.key)}<span class="n out">T${x.fi + 1}</span>${evPlus(x.key) ? `<span class="pl out">+${evPlus(x.key)}</span>` : ''}${stars(eventGrade(x.key))}</button>`).join('')}
-      ${list.filter(([k]) => evPlus(k) < MAX_PLUS).map(([k, n]) => `<button class="slot ev" data-ft="i:${k}">${evImg(k)}<span class="n out">x${n}</span>${evPlus(k) ? `<span class="pl out">+${evPlus(k)}</span>` : ''}${stars(eventGrade(k))}</button>`).join('')}</div>
-      ${!placed.length && !list.length ? `<div class="empty">${img('pot_hoa_haiduong')}Chưa có chậu sự kiện nào. Mua ở Cửa hàng nhé!</div>` : ''}`;
+    S.floors.forEach((f, fi) => f.open && f.pots.forEach((p, pi) => { if (p.ev && evLevel(p.ev) < MAX_LEVEL && famLive(evFam(p.ev))) placed.push({ fi, pi, key: p.ev }); }));
+    const lives = liveEvents().flatMap(e => e.fams).map(f => FAMILY[f].name).join(', ');
+    inner = `<p class="txt">Lò chỉ nâng bậc cho dòng chậu <b>đang có sự kiện</b>: ${lives || 'hiện chưa có'}. Chọn chậu muốn nâng:</p>
+      <div class="grid evgrid">${placed.map(x => `<button class="slot ev" data-ft="s:${x.fi}:${x.pi}">${evImg(x.key)}<span class="n out">T${x.fi + 1}</span>${lvTag(x.key)}${stars(eventGrade(x.key))}</button>`).join('')}
+      ${list.filter(([k]) => evLevel(k) < MAX_LEVEL && famLive(evFam(k))).map(([k, n]) => `<button class="slot ev" data-ft="i:${k}">${evImg(k)}<span class="n out">x${n}</span>${lvTag(k)}${stars(eventGrade(k))}</button>`).join('')}</div>
+      ${!placed.length && !list.some(([k]) => evLevel(k) < MAX_LEVEL && famLive(evFam(k))) ? `<div class="empty">${img('pot_haiduong')}Chưa có chậu của sự kiện đang diễn ra. Mở <b>Sự kiện</b> để nhận chậu bậc I!</div>` : ''}`;
   } else {
-    const lv = evPlus(key); const st = FORGE[lv];
-    if (!st) inner = `<p class="txt">Chậu đã đạt cấp nâng tối đa +${MAX_PLUS}!</p>`;
+    const lv = evLevel(key); const st = FORGE[lv - 1];
+    if (!st) inner = `<p class="txt">Chậu đã đạt bậc tối đa ${ROMAN[MAX_LEVEL]}!</p>`;
+    else if (!famLive(evFam(key))) inner = `<p class="txt">Sự kiện của dòng ${FAMILY[evFam(key)].name} đã kết thúc. ${schedText(evFam(key))}</p>`;
     else {
       const rate = forgeRate(key, forgeIng, forgeLuck);
       const ingSlots = Array.from({ length: st.pots }, (_, i) => forgeIng[i]
@@ -809,12 +875,13 @@ function openForge(t: ForgeTarget | null | undefined = forgeT) {
       const matBox = (ids: string[]) => ids.map(id => { const need = st.mats[id]; const have = S.mats[id] ?? 0;
         return `<div class="fmat"><div class="slot">${matSVG(id)}</div><small class="${have >= need ? 'ok' : 'no'}">${have}/${need}</small></div>`; }).join('');
       const ings = Object.keys(st.mats).filter(k => k.startsWith('ing')), gems = Object.keys(st.mats).filter(k => k.startsWith('gem'));
-      const g0 = eventGrade(key), f0 = gradeFx(g0), f1 = gradeFx(g0 + 1);
+      const f0 = eventFx(key), f1 = eventFx(evKey(evFam(key), lv + 1));
       inner = `<div class="forge">
         <div class="ings">${ingSlots}</div>
         <div class="frow">
           <div class="fside">${matBox(ings)}</div>
-          <div class="fcenter"><div class="ftarget">${evImg(key)}</div><b>${evName(key)} ➜ <span class="plus">+${lv + 1}</span></b>
+          <div class="fcenter"><div class="fpair"><div class="ftarget sm">${evImg(key)}</div><span class="arrow">➜</span><div class="ftarget">${evImg(evKey(evFam(key), lv + 1))}</div></div>
+            <b>${evName(key)} ➜ <span class="plus">${ROMAN[lv + 1]}</span></b>
             <div class="fxs">⏱ -${pct(f0.speed)}→<b>${pct(f1.speed)}</b> · ${STAR()}+${pct(f0.xp)}→<b>${pct(f1.xp)}</b> · ${COIN()}+${pct(f0.gold)}→<b>${pct(f1.gold)}</b></div></div>
           <div class="fside">${matBox(gems)}</div>
         </div>
@@ -822,7 +889,7 @@ function openForge(t: ForgeTarget | null | undefined = forgeT) {
           <button class="luck ${forgeLuck ? 'on' : ''}" id="f-luck">${matSVG('luck')}<span>+15% · còn ${S.mats.luck ?? 0}</span></button></div>
         <p class="txt" style="font-size:.58em">Thất bại sẽ mất nguyên liệu, chậu chính vẫn giữ nguyên. Chậu nguyên liệu bậc cao cộng thêm tỉ lệ.</p>
         <h4 class="sec">Chọn ${st.pots} chậu làm nguyên liệu</h4>
-        <div class="grid evgrid sm">${list.length ? list.map(([k, n]) => `<button class="slot ev" data-add="${k}">${evImg(k)}<span class="n out">x${n}</span>${evPlus(k) ? `<span class="pl out">+${evPlus(k)}</span>` : ''}${stars(eventGrade(k))}</button>`).join('') : '<p class="txt">Kho chưa có chậu sự kiện để làm nguyên liệu.</p>'}</div>
+        <div class="grid evgrid sm">${list.length ? list.map(([k, n]) => `<button class="slot ev" data-add="${k}">${evImg(k)}<span class="n out">x${n}</span>${lvTag(k)}${stars(eventGrade(k))}</button>`).join('') : '<p class="txt">Kho chưa có chậu sự kiện để làm nguyên liệu.</p>'}</div>
         <div class="cols" style="gap:.4em"><button class="btn wide" id="f-back">Chọn chậu khác</button>
         <button class="btn green wide" id="f-go" ${forgeIng.length === st.pots ? '' : 'disabled'}>${COIN()} ${fmt(st.coins)} · Nâng cấp</button></div></div>`;
     }
@@ -833,7 +900,7 @@ function openForge(t: ForgeTarget | null | undefined = forgeT) {
     openForge(v[0] === 's' ? { kind: 'slot', fi: +v[1], pi: +v[2] } : { kind: 'inv', key: v.slice(1).join(':') });
   });
   $('#card').querySelectorAll<HTMLButtonElement>('[data-add]').forEach(b => b.onclick = () => {
-    const st = key ? FORGE[evPlus(key)] : null; if (!st) return;
+    const st = key ? FORGE[evLevel(key) - 1] : null; if (!st) return;
     if (forgeIng.length >= st.pots) { sfx.deny(); toast('Đã đủ chậu nguyên liệu', 'info'); return; }
     sfx.click(); forgeIng.push(b.dataset.add!); openForge(forgeT);
   });
@@ -844,10 +911,10 @@ function openForge(t: ForgeTarget | null | undefined = forgeT) {
   const go = document.getElementById('f-go');
   if (go && forgeT) go.onclick = () => {
     const r = forgePot(forgeT!, forgeIng, forgeLuck);
-    if (!r.ok) { sfx.deny(); toast(r.reason === 'mats' ? 'Thiếu thỏi kim loại hoặc đá quý' : r.reason === 'coins' ? 'Không đủ xu' : 'Chưa đủ chậu nguyên liệu', 'warn'); return; }
+    if (!r.ok) { sfx.deny(); toast(r.reason === 'mats' ? 'Thiếu thỏi kim loại hoặc đá quý' : r.reason === 'coins' ? 'Không đủ xu' : r.reason === 'event' ? 'Sự kiện đã kết thúc' : 'Chưa đủ chậu nguyên liệu', 'warn'); return; }
     forgeIng = []; forgeLuck = false;
     if (r.success) {
-      sfx.level(); bridge.scene.confetti(); toast(`Nâng cấp thành công! ${EVENT_POT[evBase(r.key!)].name} +${evPlus(r.key!)}`, 'ok');
+      sfx.level(); bridge.scene.confetti(); toast(`Nâng bậc thành công! ${evName(r.key!)}`, 'ok');
       if (forgeT!.kind === 'inv') forgeT = { kind: 'inv', key: r.key! };
     } else { sfx.deny(); toast('Nâng cấp thất bại… thử lại với Cỏ may mắn nhé!', 'warn'); $('#card').classList.add('shake'); }
     setTimeout(() => { $('#card').classList.remove('shake'); openForge(forgeT); }, 450);

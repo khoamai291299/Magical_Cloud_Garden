@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { BUG, CROP, DECOR, DECOR_SLOTS, FLOORS, HELPERS, POT_MOUTH, POTS_PER_FLOOR, RECIPES, W, evPlus, potNorm, potTexKey } from './config';
+import { BUG, CROP, DECOR, DECOR_SLOTS, FLOORS, HELPERS, POT_MOUTH, POTS_PER_FLOOR, RECIPES, W, ROMAN, evLevel, itemTex, youngTex, potArtLevel, potNorm, potTexKey } from './config';
 import { S, buildState, canDeliver, catchBug, collectCraft, harvest, invCount, cap, on, plant, progress, spawnBugs, stage, tickHelpers } from './state';
 import { bridge } from './bridge';
 import { buildTextures, queueImages, texScale } from './textures';
@@ -45,7 +45,8 @@ interface PotView {
   back: Phaser.GameObjects.Image;  // miệng chậu + đất (sau cây)
   key: string; rig: Rig; shown: string;
   soil: Phaser.GameObjects.Image;  // lớp đất đặc biệt trong miệng chậu
-  plus: Phaser.GameObjects.Text;   // nhãn cấp nâng của chậu sự kiện (+1…+5)
+  plus: Phaser.GameObjects.Text;   // nhãn bậc của chậu sự kiện (I…V)
+  aura: Phaser.GameObjects.Image;  // hào quang cho chậu bậc cao (khi dòng chậu chưa có đủ hình từng bậc)
   bug: Phaser.GameObjects.Image | null; bugId: string; bugPh: number;
 }
 interface DecorView { si: number; x: number; plus: Phaser.GameObjects.Image; item: Phaser.GameObjects.Image | null; head: Phaser.GameObjects.Image | null; id: string | null; ph: number; }
@@ -268,8 +269,9 @@ export class GardenScene extends Phaser.Scene {
       const pot = this.add.image(x, base, key).setOrigin(0.5, 1).setDepth(30).setScale(sc);
       const soil = this.add.image(x, base, 'soilcap1').setDepth(21).setVisible(false);
       const rig: Rig = { rope: null, seed: null, glow: null, h: 0, base: 1, bend: 0, vel: 0, ph: Math.random() * 6.28, amp: 0, pop: { sx: 1, sy: 1 }, nextHop: 0 };
-      const plus = this.add.text(x + 52, base - 8, '', { fontFamily: FONT, fontSize: '30px', color: '#ffe46a', fontStyle: '800', stroke: '#8a2ab8', strokeThickness: 7 }).setOrigin(0.5).setDepth(31);
-      const pv: PotView = { fi, pi, x, base, pot, back, key, rig, shown: '', soil, plus, bug: null, bugId: '', bugPh: Math.random() * 6.28 };
+      const plus = this.add.text(x + 56, base - 8, '', { fontFamily: FONT, fontSize: '28px', color: '#ffe46a', fontStyle: '800', stroke: '#8a2ab8', strokeThickness: 7 }).setOrigin(0.5).setDepth(31);
+      const aura = this.add.image(x, base - 50, 'glow').setDepth(19).setBlendMode(Phaser.BlendModes.ADD).setVisible(false);
+      const pv: PotView = { fi, pi, x, base, pot, back, key, rig, shown: '', soil, plus, aura, bug: null, bugId: '', bugPh: Math.random() * 6.28 };
       this.applyPotCrop(pv);
       pots.push(pv);
     }
@@ -401,8 +403,11 @@ export class GardenScene extends Phaser.Scene {
           if (!first) { this.sparkFx.explode(16, pv.x, pv.base - 60); pv.shown = '__'; }
         }
         pv.pot.setAlpha(open ? 1 : 0.35);
-        const pl = p.ev ? evPlus(p.ev) : 0;
-        pv.plus.setText(pl ? `+${pl}` : '');
+        const lv = p.ev ? evLevel(p.ev) : 0;
+        pv.plus.setText(lv ? ROMAN[lv] : '').setVisible(open);
+        const missing = p.ev && open ? lv - potArtLevel(p.ev) : 0;
+        pv.aura.setVisible(missing > 0);
+        if (missing > 0) pv.aura.setTint([0xfff0a0, 0xffd060, 0xffb0ff, 0xa0f0ff][Math.min(3, lv - 2)]).setData('lv', lv);
         this.syncBug(pv, open ? p.bug ?? '' : '');
         const k = open && p.c ? `${p.c}:${stage(p, now)}` : '';
         if (k === pv.shown && !force) continue;
@@ -536,7 +541,7 @@ export class GardenScene extends Phaser.Scene {
       if (planted) { r.seed.setScale(0); this.tweens.add({ targets: r.seed, scale: sc, duration: 380, ease: 'Back.out' }); }
       return;
     }
-    const tex = st === 1 ? 'sprout' : st === 2 ? `young_${crop}` : `ripe_${crop}`;
+    const tex = st === 1 ? 'sprout' : st === 2 ? youngTex(crop) : `ripe_${crop}`;
     const h = this.textures.getFrame(tex).height;
     if (this.webgl) {
       const pts: Phaser.Types.Math.Vector2Like[] = [];
@@ -573,6 +578,7 @@ export class GardenScene extends Phaser.Scene {
       for (const pv of fv.pots) {
         pv.pot.y = by;
         pv.plus.y = by - 14;
+        if (pv.aura.visible) { const lv = pv.aura.getData('lv') ?? 2; pv.aura.setPosition(pv.x, by - 45).setScale(0.75 + lv * 0.08 + Math.sin(t * 2 + pv.pi) * 0.04).setAlpha(0.25 + lv * 0.07); }
         pv.back.setPosition(pv.pot.x, by).setScale(pv.pot.scaleX, pv.pot.scaleY).setAlpha(pv.pot.alpha);
         const r = pv.rig;
         const y = by - this.plantY(pv);
@@ -690,7 +696,7 @@ export class GardenScene extends Phaser.Scene {
             this.leafFx.explode(6, pv.x, pv.base - 100); this.sparkFx.explode(4, pv.x, pv.base - 120);
             const cam = this.cameras.main;
             const crop = S.floors[fi].pots[pi].c;
-            if (crop) this.flyIcon(`item_${crop}`, { x: pv.x - cam.scrollX, y: pv.base - 150 - cam.scrollY }, 'kho');
+            if (crop) this.flyIcon(itemTex(crop), { x: pv.x - cam.scrollX, y: pv.base - 150 - cam.scrollY }, 'kho');
           },
         });
       }
@@ -990,7 +996,7 @@ export class GardenScene extends Phaser.Scene {
     this.squashPot(pv);
     this.leafFx.explode(12, pv.x, pv.base - 100);
     this.sparkFx.explode(8, pv.x, pv.base - 130);
-    this.flyIcon(`item_${r.crop}`, { x: sx, y: sy }, 'kho', r.n ?? 1);
+    this.flyIcon(itemTex(r.crop), { x: sx, y: sy }, 'kho', r.n ?? 1);
     this.floatText(`+${r.xp}`, pv.x, pv.base - 260);
     if (r.mat) { this.time.delayedCall(250, () => this.flyIcon(`mat_${r.mat}`, { x: sx, y: sy - 40 }, 'kho')); bridge.ui.toast('Nhặt được vật liệu nâng cấp kho!', 'ok'); }
     if (r.coins) this.time.delayedCall(180, () => this.flyIcon('coin', { x: sx, y: sy }, 'coins', Math.min(4, 1 + Math.floor(r.coins! / 10))));
