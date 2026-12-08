@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
-import { ACHS, CROP, CROPS, FLOORS, GAME_NAME, MAT_LIST, VERSION, W, speedUpCost, storageUpgradeCost, xpToNext } from './config';
+import { ACHS, CROP, CROPS, FLOORS, GAME_NAME, GOODS, HELPERS, MAT_LIST, POT_TIERS, RECIPES, SOILS, VERSION, W, itemName, itemSell, speedUpCost, storageUpgradeCost, xpToNext } from './config';
 import {
   S, achClaimable, achState, canDeliver, canUnlockFloor, cap, claimAch, claimMail, dailyLogin, deliver, invCount, on, progress,
   remaining, resetGame, ripeCount, save, sell, sendMail, setTut, skipOrder, speedUp, tickOrders, unlockFloor, upgradeStorage,
+  buildState, canCraft, collectCraft, hireHelper, speedCraft, startCraft, toggleHelper, upgradePot, upgradeSoil,
   type Reward,
 } from './state';
 import { bridge } from './bridge';
@@ -82,8 +83,8 @@ export function initUI(g: Phaser.Game) {
       <button class="hb big" id="b-shop"><div class="ic">${icon('shop')}</div><span class="lb out">Cửa hàng</span></button>
     </div>
     <div class="nav">
-      <button class="navb" id="b-up">${icon('up')}<span class="out">LÊN</span></button>
-      <button class="navb dn" id="b-down">${icon('up')}<span class="out">XUỐNG</span></button>
+      <button class="navc up" id="nav-top" aria-label="Lên tầng cao nhất">${img('nav_top')}</button>
+      <button class="navc dn" id="nav-bottom" aria-label="Xuống tầng thấp nhất">${img('nav_bottom')}</button>
     </div>
     <div class="toolbar" id="toolbar"><div class="tb-icon" id="tb-icon"></div>
       <div class="tb-text"><b id="tb-name"></b><small id="tb-sub"></small></div><button class="xbtn" id="tb-x" style="position:relative;top:0;right:0;width:1.6em;height:1.6em"></button></div>
@@ -106,14 +107,21 @@ export function initUI(g: Phaser.Game) {
   click('#b-mail', openMail);
   click('#b-ach', openAch);
   click('#b-guide', () => { if (S.tut >= TUT.length) { setTut(0); } showGuide(true); });
-  click('#b-up', () => bridge.scene.floorNav(1));
-  click('#b-down', () => bridge.scene.floorNav(-1));
+  click('#nav-top', () => bridge.scene.floorNav(1));
+  click('#nav-bottom', () => bridge.scene.floorNav(-1));
+  game.events.on('floor', (fi: number) => {
+    let top = 0; S.floors.forEach((f, i) => { if (f.open) top = i; });
+    $('#nav-top').classList.toggle('dim', fi >= Math.min(FLOORS.length - 1, top + 1));
+    $('#nav-bottom').classList.toggle('dim', fi <= 0);
+  });
+  $('#nav-bottom').classList.add('dim');
   click('#tb-x', () => setTool(null));
   $('#g-next').onclick = () => { sfx.click(); nextTut(true); };
   $('#g-skip').onclick = () => { sfx.click(); setTut(99); showGuide(false); toast('Đã tắt hướng dẫn. Bấm Bé Mây để xem lại.', 'info'); };
   $('#modal').addEventListener('pointerdown', (e) => { if (e.target === $('#modal') && !modalLocked) closeModal(); });
 
   bridge.ui = { openSeeds, potTip, hideTip, unlockDialog, toast, anchor, setTool, bump, hintDone: () => {} };
+  Object.assign(bridge.ui, { openBuilding, openHelper, openPotUpgrade });
 
   on('change', renderHud);
   on('levelup', levelUp);
@@ -217,7 +225,10 @@ function openSeeds(target?: { fi: number; pi: number }) {
       ${locked ? `<div class="lk">${icon('lock')}<span class="out">Cấp ${c.unlock}</span></div>` : ''}</button>`;
   }).join('')}</div></div>
   <p class="txt" style="color:#fff3c8">${target ? 'Chọn hạt để gieo vào chậu này' : 'Chọn hạt rồi chạm hoặc vuốt qua các chậu trống'}</p>`;
-  openModal(panel('Cửa hàng hạt giống', body), 'seeds');
+  const potHead = target ? potHeader(target.fi, target.pi) : '';
+  openModal(panel('Cửa hàng hạt giống', potHead + body), 'seeds');
+  const up = document.getElementById('pot-up');
+  if (up && target) up.onclick = () => { sfx.click(); openPotUpgrade(target.fi, target.pi); };
   $('#card').querySelectorAll<HTMLButtonElement>('.slot[data-id]').forEach(b => {
     b.onclick = () => {
       const c = CROP[b.dataset.id!];
@@ -239,18 +250,18 @@ function openKho(tab: 'crops' | 'mats' = khoTab) {
     <button class="btn sm green" id="k-up">Nâng cấp</button></div>`;
   let body = '';
   if (khoTab === 'crops') {
-    const ids = CROPS.map(x => x.id).filter(id => (S.inv[id] ?? 0) > 0);
+    const ids = [...CROPS.map(x => x.id), ...GOODS.map(g => g.id)].filter(id => (S.inv[id] ?? 0) > 0);
     if (!ids.includes(selId)) { selId = ids[0] ?? ''; selN = 1; }
     selN = Math.max(1, Math.min(selN, S.inv[selId] ?? 1));
     const grid = ids.length
       ? `<div class="grid">${ids.map(id => `<button class="slot ${id === selId ? 'sel' : ''}" data-id="${id}">${itemSVG(id)}<span class="n out">x${S.inv[id]}</span></button>`).join('')}</div>`
       : `<div class="empty" style="color:#f2d2a0">${icon('crate')}Kho trống. Thu hoạch cây chín để có nông sản nhé!</div>`;
     const det = selId ? `<div class="detail">
-        <div class="big">${itemSVG(selId)}</div><h3>${CROP[selId].name}</h3>
+        <div class="big">${itemSVG(selId)}</div><h3>${itemName(selId)}</h3>
         <span class="lab">Số lượng</span>
         <div class="stepper"><button id="s-m">−</button><b id="s-n">${selN}</b><button id="s-p">+</button><button id="s-max" style="width:auto;padding:0 .4em;font-size:.7em">Tối đa</button></div>
         <span class="lab">Giá bán</span>
-        <div class="pricebox">${COIN()}<span id="s-price">${fmt(selN * CROP[selId].sell)}</span></div>
+        <div class="pricebox">${COIN()}<span id="s-price">${fmt(selN * itemSell(selId))}</span></div>
         <button class="btn green" id="s-sell" style="margin-top:.3em">Bán cho Bác Gấu</button></div>`
       : `<div class="detail"><p class="txt">Chọn một món trong kho để bán.</p></div>`;
     body = `${capBar}<div class="cols"><div class="inner dark" style="flex:1">${grid}</div><div class="inner" style="flex:none">${det}</div></div>`;
@@ -270,7 +281,7 @@ function openKho(tab: 'crops' | 'mats' = khoTab) {
   $('#k-up').onclick = () => { sfx.click(); openKho('mats'); };
   $('#card').querySelectorAll<HTMLButtonElement>('.slot[data-id]').forEach(b => b.onclick = () => { sfx.click(); selId = b.dataset.id!; selN = 1; openKho('crops'); });
   if (khoTab === 'crops' && selId) {
-    const upd = () => { $('#s-n').textContent = String(selN); $('#s-price').textContent = fmt(selN * CROP[selId].sell); };
+    const upd = () => { $('#s-n').textContent = String(selN); $('#s-price').textContent = fmt(selN * itemSell(selId)); };
     $('#s-m').onclick = () => { sfx.click(); selN = Math.max(1, selN - 1); upd(); };
     $('#s-p').onclick = () => { sfx.click(); selN = Math.min(S.inv[selId], selN + 1); upd(); };
     $('#s-max').onclick = () => { sfx.click(); selN = S.inv[selId]; upd(); };
@@ -285,7 +296,7 @@ function npcDialog(face: string, title: string, inner: string) {
   return `<div class="npcdlg"><div class="face">${face}</div><button class="xbtn" data-close></button><h3 class="out">${title}</h3><div class="box">${inner}</div></div>`;
 }
 function confirmSell(id: string, n: number) {
-  const gain = n * CROP[id].sell;
+  const gain = n * itemSell(id);
   openModal(npcDialog(GAU(), 'Bác Gấu thu mua', `<p>Bán rồi đừng tiếc nha cháu!</p>
     <div class="slot" style="width:3.6em">${itemSVG(id)}<span class="n out">x${n}</span></div>
     <div class="pricebox">${COIN()}${fmt(gain)}</div><button class="btn" id="c-ok">Đồng ý</button>`), 'confirm');
@@ -488,17 +499,27 @@ function renderTip() {
   const p = S.floors[tipPot.fi].pots[tipPot.pi];
   if (!p.c || progress(p) >= 1) { hideTip(); return; }
   const rem = remaining(p), cost = speedUpCost(rem);
-  $('#tip').innerHTML = `<div class="tip-head">${itemSVG(p.c)}<div><b>${CROP[p.c].name}</b><small>Chín sau ${fmtTime(rem)}</small></div></div>
-    <div class="bar"><i style="width:${(progress(p) * 100).toFixed(1)}%"></i></div>
-    <button class="btn sm purple" id="speed">Chín ngay · ${cost} ${GEM()}</button>`;
-  const { fi, pi } = tipPot;
-  $('#speed').onclick = (e) => {
-    e.stopPropagation();
-    const r = speedUp(fi, pi);
-    if (r.ok) { sfx.unlock(); hideTip(); } else { sfx.deny(); toast('Không đủ kim cương, lên cấp để nhận thêm', 'warn'); }
-  };
+  const tip = $('#tip');
+  const key = `${tipPot.fi}:${tipPot.pi}:${p.c}`;
+  // dựng khung một lần; các lần sau chỉ cập nhật số (để nút không bị thay giữa lúc bấm)
+  if (tip.dataset.key !== key) {
+    tip.dataset.key = key;
+    tip.innerHTML = `<div class="tip-head">${itemSVG(p.c)}<div><b>${CROP[p.c].name}</b><small id="tip-rem"></small></div></div>
+      <div class="bar"><i id="tip-bar"></i></div>
+      <div class="cols" style="gap:.3em"><button class="btn sm purple" id="speed">Chín ngay · <span id="tip-cost"></span> ${GEM()}</button><button class="btn sm" id="tip-up">Chậu & đất</button></div>`;
+    const { fi, pi } = tipPot;
+    $('#tip-up').onclick = (e) => { e.stopPropagation(); hideTip(); sfx.click(); openPotUpgrade(fi, pi); };
+    $('#speed').onclick = (e) => {
+      e.stopPropagation();
+      const r = speedUp(fi, pi);
+      if (r.ok) { sfx.unlock(); hideTip(); } else { sfx.deny(); toast('Không đủ kim cương, lên cấp để nhận thêm', 'warn'); }
+    };
+  }
+  $('#tip-rem').textContent = `Chín sau ${fmtTime(rem)}`;
+  $('#tip-bar').style.width = `${(progress(p) * 100).toFixed(1)}%`;
+  $('#tip-cost').textContent = String(cost);
 }
-function hideTip() { tipPot = null; clearInterval(tipTimer); $('#tip')?.classList.remove('show'); }
+function hideTip() { tipPot = null; clearInterval(tipTimer); const t = $('#tip'); if (t) { t.classList.remove('show'); t.dataset.key = ''; } }
 
 // ================= HƯỚNG DẪN TÂN THỦ (Bé Mây) =================
 interface Step { text: string; target?: string | 'pot' | 'pots'; until?: string; next?: boolean; onEnter?: () => void }
@@ -510,7 +531,7 @@ const TUT: Step[] = [
   { text: 'Bác Gấu đang cần lúa mì! Mở <b>Giao hàng</b> rồi bấm <b>Giao hàng</b> khi đủ hàng.', target: '#b-orders', until: 'order' },
   { text: 'Xuất sắc! Mở <b>Kho</b> để xem nông sản và bán bớt cho Bác Gấu.', target: '#b-kho', until: 'sell' },
   { text: 'Hộp thư có <b>quà chào mừng</b> đấy, mở ra nhận đi!', target: '#b-mail', until: 'mail' },
-  { text: 'Lên <b>cấp 2</b> là mở được <b>Tầng 2</b>. Bấm <b>LÊN</b> để xem các tầng mây phía trên nhé!', target: '#b-up', next: true },
+  { text: 'Lên <b>cấp 2</b> là mở được <b>Tầng 2</b>. <b>Lăn chuột</b> hoặc <b>vuốt</b> để đi giữa các tầng mây trên cây đậu thần nhé!', target: '#nav-top', next: true },
   { text: 'Bạn đã sẵn sàng rồi! Nhớ ghé <b>Thành tích</b> để nhận thưởng. Mình gửi quà hoàn thành vào Hộp thư rồi đó!', target: '#b-ach', next: true,
     onEnter: () => { sendMail(({ from: 'may', title: 'Quà hoàn thành hướng dẫn', body: 'Bạn học nhanh lắm! Đây là quà của Bé Mây.', reward: { coins: 150, gems: 5, mats: { plank: 1, paint: 1, nail: 1 } } })); } },
 ];
@@ -575,4 +596,94 @@ function placeGuide() {
   hand.style.left = `${x}px`; hand.style.top = `${y}px`;
   ring.style.left = `${x}px`; ring.style.top = `${y}px`;
   hand.classList.add('show'); ring.classList.toggle('show', !hand.classList.contains('swipe'));
+}
+
+// ================= NÂNG CẤP CHẬU & ĐẤT =================
+function potHeader(fi: number, pi: number) {
+  const p = S.floors[fi].pots[pi];
+  const t = POT_TIERS[p.pt ?? 0], so = SOILS[p.sl ?? 0];
+  return `<div class="pothead"><div class="slot">${img(`pot${p.pt ?? 0}_s${p.sl ?? 0}`)}</div>
+    <div class="tx"><b>${t.name} · ${so.name}</b><small>${t.bonus ? `+${Math.round(t.bonus * 100)}% cơ hội thêm nông sản` : 'Chưa có thưởng sản lượng'} · ${so.speed ? `lớn nhanh hơn ${Math.round(so.speed * 100)}%` : 'tốc độ thường'}</small></div>
+    <button class="btn sm green" id="pot-up">Nâng cấp</button></div>`;
+}
+function costHTML(c: { coins: number; gems: number }) {
+  return `${c.coins ? `${COIN()}${fmt(c.coins)}` : ''}${c.gems ? ` ${GEM()}${c.gems}` : ''}`;
+}
+function openPotUpgrade(fi: number, pi: number) {
+  const p = S.floors[fi].pots[pi];
+  const pt = p.pt ?? 0, sl = p.sl ?? 0;
+  const nt = POT_TIERS[pt + 1];
+  const potRow = POT_TIERS.map((t, i) => `<div class="tier ${i === pt ? 'on' : ''} ${i < pt ? 'past' : ''}"><div class="slot">${img(`pot${i}_s${sl}`)}</div><small>${t.name}</small><small class="eff">+${Math.round(t.bonus * 100)}%</small></div>`).join('');
+  const soilRow = SOILS.map((so, i) => {
+    const locked = S.level < so.level;
+    return `<button class="tier soil ${i === sl ? 'on' : ''} ${i < sl ? 'past' : ''}" data-soil="${i}" ${i <= sl ? 'disabled' : ''}>
+      <div class="slot">${img(`soil${i}`)}</div><small>${so.name}</small><small class="eff">${so.speed ? `-${Math.round(so.speed * 100)}% thời gian` : 'thường'}${so.xp ? ` · +${so.xp} XP` : ''}</small>
+      ${i > sl ? `<span class="cost">${locked ? `Cấp ${so.level}` : costHTML(so)}</span>` : i === sl ? '<span class="cost">Đang dùng</span>' : ''}</button>`;
+  }).join('');
+  const body = `<div class="inner">
+    <h4 class="sec">Chậu · cơ hội thu thêm nông sản</h4><div class="tiers">${potRow}</div>
+    ${nt ? `<button class="btn green wide" id="pu-pot" ${S.level < nt.level ? 'disabled' : ''}>${S.level < nt.level ? `Cần cấp ${nt.level} để lên ${nt.name}` : `Nâng lên ${nt.name} · ${costHTML(nt)}`}</button>` : '<p class="txt">Chậu đã đạt cấp cao nhất!</p>'}
+    <h4 class="sec">Đất · cây lớn nhanh hơn, thêm kinh nghiệm</h4><div class="tiers">${soilRow}</div>
+    <p class="txt">Đổi đất không làm mất cây đang trồng. Chậu ở Tầng ${fi + 1}, ô số ${pi + 1}.</p></div>`;
+  openModal(panel('Chậu & đất', body), 'pot');
+  const pb = document.getElementById('pu-pot');
+  if (pb) pb.onclick = () => {
+    const r = upgradePot(fi, pi);
+    if (r.ok) { sfx.unlock(); toast(`Đã nâng lên ${POT_TIERS[(S.floors[fi].pots[pi].pt ?? 0)].name}!`, 'ok'); openPotUpgrade(fi, pi); }
+    else { sfx.deny(); toast(r.reason === 'level' ? 'Chưa đủ cấp' : 'Không đủ xu hoặc kim cương', 'warn'); }
+  };
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-soil]').forEach(b => b.onclick = () => {
+    const k = +b.dataset.soil!;
+    const r = upgradeSoil(fi, pi, k);
+    if (r.ok) { sfx.unlock(); toast(`Đã thay ${SOILS[k].name}!`, 'ok'); openPotUpgrade(fi, pi); }
+    else { sfx.deny(); toast(r.reason === 'level' ? `Cần cấp ${SOILS[k].level}` : 'Không đủ xu hoặc kim cương', 'warn'); }
+  });
+}
+
+// ================= NHÀ SẢN XUẤT =================
+function openBuilding(fi: number) {
+  const st = buildState(fi); if (!st) return;
+  const r = st.r;
+  const need = Object.entries(r.input).map(([k, v]) => { const have = S.inv[k] ?? 0; return `<div class="slot">${itemSVG(k)}<span class="n out ${have >= v ? 'ok' : 'no'}">${Math.min(have, v)}/${v}</span></div>`; }).join('');
+  let action = '';
+  if (st.state === 'idle') action = `<button class="btn ${canCraft(fi) ? 'green' : 'grey'} wide" id="bd-go">Bắt đầu · ${fmtTime(r.time)}</button>`;
+  else if (st.state === 'work') action = `<div class="pbar" style="height:1.2em"><i style="width:${(st.pr * 100).toFixed(1)}%"></i><span>Còn ${fmtTime(st.rem)}</span></div>
+    <button class="btn purple wide" id="bd-speed">Xong ngay · ${Math.max(1, Math.ceil(st.rem / 300))} ${GEM()}</button>`;
+  else action = `<button class="btn green wide" id="bd-get">Nhận ${itemName(r.out)}</button>`;
+  const body = `<div class="inner"><div class="cols" style="align-items:center;gap:.8em">
+      <div class="bimg">${img(r.building)}</div>
+      <div style="flex:1">
+        <div class="recipe"><div class="need">${need}</div><span class="arrow">➜</span><div class="slot big2">${itemSVG(r.out)}</div></div>
+        <p class="txt">${itemName(r.out)} bán được <b>${fmt(itemSell(r.out))} xu</b>, nhận <b>${r.xp} kinh nghiệm</b>. Bác Gấu cũng hay đặt món này!</p>
+        ${action}</div></div></div>`;
+  openModal(panel(r.name, body), 'build');
+  const go = document.getElementById('bd-go'), sp = document.getElementById('bd-speed'), gt = document.getElementById('bd-get');
+  if (go) go.onclick = () => { const x = startCraft(fi); if (x.ok) { sfx.plant(); closeModal(); toast(`${r.name} bắt đầu làm ${itemName(r.out)}`, 'ok'); } else { sfx.deny(); toast('Chưa đủ nguyên liệu', 'warn'); } };
+  if (sp) sp.onclick = () => { const x = speedCraft(fi); if (x.ok) { sfx.unlock(); openBuilding(fi); } else { sfx.deny(); toast('Không đủ kim cương', 'warn'); } };
+  if (gt) gt.onclick = () => { const x = collectCraft(fi); if (x.ok) { sfx.coin(); toast(`+1 ${itemName(r.out)}`, 'ok'); closeModal(); } };
+}
+
+// ================= TRỢ THỦ =================
+let helperPick: Record<number, string> = {};
+function openHelper(fi: number) {
+  const d = HELPERS[fi]; const h = S.helpers[fi];
+  const pick = helperPick[fi] ?? h?.crop ?? 'wheat';
+  const crops = CROPS.filter(c => c.unlock <= S.level);
+  const grid = `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(3.4em,1fr))">${crops.map(c => `<button class="slot ${c.id === pick ? 'sel' : ''}" data-crop="${c.id}">${itemSVG(c.id)}</button>`).join('')}</div>`;
+  const locked = S.level < d.level;
+  const act = h
+    ? `<div class="cols" style="gap:.4em"><button class="btn green wide" id="hp-save">Trồng ${CROP[pick].name}</button><button class="btn ${h.on ? '' : 'blue'} wide" id="hp-tog">${h.on ? 'Cho nghỉ' : 'Làm việc lại'}</button></div>`
+    : `<button class="btn green wide" id="hp-hire" ${locked ? 'disabled' : ''}>${locked ? `Cần cấp ${d.level}` : `Thuê ${d.name} · ${costHTML(d)}`}</button>`;
+  const body = `<div class="inner"><div class="cols" style="gap:.8em;align-items:center">
+      <div class="bimg">${img(`helper${fi}`)}</div>
+      <div style="flex:1"><h3 style="margin:0">${d.name} <small style="font-size:.6em;color:#8a5a2c">· trợ thủ Tầng ${fi + 1}</small></h3>
+        <p class="txt" style="text-align:left">${d.desc}. Tự <b>thu hoạch</b> cây chín và <b>gieo lại</b> loại hạt bạn chọn cho cả tầng, kể cả khi bạn vắng mặt (trả tiền hạt từ xu của bạn, dừng khi kho đầy).</p>
+        ${h ? `<p class="txt" style="text-align:left">Trạng thái: <b>${h.on ? 'đang làm việc' : 'đang nghỉ'}</b> · trồng ${CROP[h.crop].name}</p>` : ''}</div></div>
+    <h4 class="sec">Chọn hạt cho trợ thủ</h4>${grid}${act}</div>`;
+  openModal(panel('Trợ thủ', body), 'helper');
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-crop]').forEach(b => b.onclick = () => { sfx.click(); helperPick[fi] = b.dataset.crop!; openHelper(fi); });
+  const hire = document.getElementById('hp-hire'), sv = document.getElementById('hp-save'), tg = document.getElementById('hp-tog');
+  if (hire) hire.onclick = () => { const r = hireHelper(fi, pick); if (r.ok) { sfx.unlock(); bridge.scene.confetti(); toast(`${d.name} đã đến Tầng ${fi + 1}!`, 'ok'); openHelper(fi); } else { sfx.deny(); toast('Không đủ xu hoặc kim cương', 'warn'); } };
+  if (sv) sv.onclick = () => { hireHelper(fi, pick); sfx.click(); toast(`${d.name} sẽ trồng ${CROP[pick].name}`, 'ok'); openHelper(fi); };
+  if (tg) tg.onclick = () => { toggleHelper(fi, !h!.on); sfx.click(); openHelper(fi); };
 }

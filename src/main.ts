@@ -42,7 +42,7 @@ async function boot() {
   } catch { /* dùng font dự phòng */ }
 
   const game = new Phaser.Game({
-    type: Phaser.WEBGL,
+    type: Phaser.AUTO,  // WebGL khi có, tự lùi về Canvas nếu máy không hỗ trợ
     parent: 'game',
     width: W,
     height: GH,
@@ -74,6 +74,25 @@ async function boot() {
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) save(true); });
   window.addEventListener('pagehide', () => save(true));
+}
+
+// Toàn màn hình + khóa xoay ngang (Android/Chrome hỗ trợ; iOS bỏ qua êm)
+export async function goFullscreen() {
+  try {
+    const el: any = document.documentElement;
+    if (!document.fullscreenElement) await (el.requestFullscreen?.() ?? el.webkitRequestFullscreen?.());
+    await (screen.orientation as any)?.lock?.('landscape');
+  } catch { /* trình duyệt không cho phép */ }
+}
+(window as any).__fs = goFullscreen;
+document.getElementById('fs-btn')?.addEventListener('click', goFullscreen);
+// điện thoại: chạm lần đầu thì vào toàn màn hình cho giống app
+if (matchMedia('(pointer: coarse)').matches) {
+  window.addEventListener('pointerdown', () => { if (window.top === window) goFullscreen(); }, { once: true });
+}
+// PWA: cài như ứng dụng + chơi được khi mạng chập chờn (chỉ trên https, không trong khung nhúng)
+if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
 boot();

@@ -1,11 +1,12 @@
 {
-  "name": "may-mam",
+  "name": "vuon-may-lo-denh",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "vite build && sed -i 's#url(/assets/#url(assets/#g' dist/index.html"
+    "build": "vite build && sed -i 's#url(/assets/#url(assets/#g' dist/index.html",
+    "dev": "vite"
   },
   "keywords": [],
   "author": "",

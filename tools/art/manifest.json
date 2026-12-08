@@ -1,0 +1,119 @@
+{
+ "npc_may": {
+  "node": "1:2",
+  "url": "https://www.figma.com/api/mcp/asset/82d3ca80-d686-4574-8e98-633e78cbf990.png",
+  "thumb": "mcp-Figma-blob-1796736252586-8mntib-24b67ad5.jpg"
+ },
+ "npc_gau": {
+  "node": "1:3",
+  "url": "https://www.figma.com/api/mcp/asset/0111cecc-eaa7-4c73-854c-2f2a172fc260.png",
+  "thumb": "mcp-Figma-blob-1796736303868-37q1ou-2a3d864c.jpg"
+ },
+ "pot": {
+  "node": "1:4",
+  "url": "https://www.figma.com/api/mcp/asset/0cbb2076-881c-4af3-9cac-bb11e628ce33.png",
+  "thumb": "mcp-Figma-blob-1796736316670-9d2nx2-13f8cc13.jpg"
+ },
+ "ripe_wheat": {
+  "node": "1:5",
+  "url": "https://www.figma.com/api/mcp/asset/199775fc-5d67-4153-8758-416fffa9e3a9.png",
+  "thumb": "mcp-Figma-blob-1796736329847-w8sx1s-1a01c46f.jpg"
+ },
+ "ripe_tomato": {
+  "node": "1:6",
+  "url": "https://www.figma.com/api/mcp/asset/867e84ac-30af-4b26-a59e-9439d12bdca7.png",
+  "thumb": "mcp-Figma-blob-1796736345323-b8c85b-b216667a.jpg"
+ },
+ "ripe_carrot": {
+  "node": "1:7",
+  "url": "https://www.figma.com/api/mcp/asset/71e85a77-a8b3-48f3-8667-f902264edda9.png",
+  "thumb": "mcp-Figma-blob-1796736385463-coxf2u-c502c79d.jpg"
+ },
+ "ripe_strawberry": {
+  "node": "1:8",
+  "url": "https://www.figma.com/api/mcp/asset/817ee306-ae2f-47b1-b5d7-2b8c6a82c61c.png",
+  "thumb": "mcp-Figma-blob-1796736398689-0p47o2-c7b8fe27.jpg"
+ },
+ "ripe_corn": {
+  "node": "1:9",
+  "url": "https://www.figma.com/api/mcp/asset/301278db-7701-45be-9c02-b74cecb38e3d.png",
+  "thumb": "mcp-Figma-blob-1796736412191-ag3y1v-060fd95d.jpg"
+ },
+ "ripe_sunflower": {
+  "node": "1:10",
+  "url": "https://www.figma.com/api/mcp/asset/6119165f-2bbc-4da3-8ae5-fe014d81fa27.png",
+  "thumb": "mcp-Figma-blob-1796736425582-d255p7-0af19f39.jpg"
+ },
+ "ripe_pumpkin": {
+  "node": "1:11",
+  "url": "https://www.figma.com/api/mcp/asset/0c828858-e487-4be5-9437-a60c8cf5d68e.png",
+  "thumb": "mcp-Figma-blob-1796736438104-5ww9qu-dbf8c598.jpg"
+ },
+ "ripe_cloudbloom": {
+  "node": "1:12",
+  "url": "https://www.figma.com/api/mcp/asset/21ed9a8b-9362-4bfc-a6d8-c6cd5e8d48b9.png",
+  "thumb": "mcp-Figma-blob-1796736452407-k477sf-07b36f2b.jpg"
+ },
+ "sheet_items": {
+  "node": "1:13",
+  "url": "https://www.figma.com/api/mcp/asset/27893adf-689f-4ef6-9346-e5119683ea72.png"
+ },
+ "sheet_young": {
+  "node": "1:14",
+  "url": "https://www.figma.com/api/mcp/asset/217e656d-9eae-44fd-8226-c9a8faaa140b.png"
+ },
+ "sheet_hud": {
+  "url": "https://www.figma.com/api/mcp/asset/eee67b1a-f0bf-46bf-99cf-dd87b26d85c3"
+ },
+ "sheet_cur": {
+  "url": "https://www.figma.com/api/mcp/asset/75e7ff95-eb10-4714-8471-06cc78cff685.png"
+ },
+ "sheet_decor": {
+  "url": "https://www.figma.com/api/mcp/asset/f224d5d5-d6fb-40eb-8f70-ea9a5c2466e5.png"
+ },
+ "sheet_fly": {
+  "url": "https://www.figma.com/api/mcp/asset/65ea4603-6cc6-487d-8c5c-9c68149d6095.png"
+ },
+ "cloud": {
+  "url": "https://www.figma.com/api/mcp/asset/668fc6c8-bec6-47f1-9d86-abe2e7e1ef13.png"
+ },
+ "sky": {
+  "url": "https://www.figma.com/api/mcp/asset/1108e0af-f57a-4786-be2f-514cda7cf410.png"
+ },
+ "vine": {
+  "url": "https://www.figma.com/api/mcp/asset/0a8c81f9-4326-4ed9-af97-38f437bbe8cc.png"
+ },
+ "sheet_seed": {
+  "url": "https://www.figma.com/api/mcp/asset/f6271c7a-2d85-4cf6-9fee-9abe6818f195.png"
+ },
+ "panel": {
+  "url": "https://www.figma.com/api/mcp/asset/e4bc75ef-1049-42e2-b6e8-5e05db617093.png"
+ },
+ "sheet_btn": {
+  "url": "https://www.figma.com/api/mcp/asset/4e6d4671-c314-4fc9-9e54-cb465e7ca25c.png"
+ },
+ "trunk": {
+  "url": "https://www.figma.com/api/mcp/asset/3a3bc33f-cdfe-4747-9fdc-44b9975095b2.png"
+ },
+ "branch": {
+  "url": "https://www.figma.com/api/mcp/asset/cee1ad0f-6ddd-4d25-a343-fd3ad83d4198.png"
+ },
+ "sheet_pots": {
+  "url": "https://www.figma.com/api/mcp/asset/05c0b461-740a-4411-b400-4aff314cec6a.png"
+ },
+ "sheet_soil": {
+  "url": "https://www.figma.com/api/mcp/asset/aa01a51f-85f5-47f0-bd91-c452a61c42a0.png"
+ },
+ "sheet_build": {
+  "url": "https://www.figma.com/api/mcp/asset/ec70c8f2-437c-42d2-9345-1bc3680e6a12.png"
+ },
+ "sheet_prod": {
+  "url": "https://www.figma.com/api/mcp/asset/b523ee12-c8ca-4c80-8300-244473cab039.png"
+ },
+ "sheet_helpers": {
+  "url": "https://www.figma.com/api/mcp/asset/4d355da0-32ed-4101-9b60-3ab9a3ca7de5.png"
+ },
+ "sheet_mulberry": {
+  "url": "https://www.figma.com/api/mcp/asset/3962be04-e00e-4562-a8aa-3251da6a09ef.png"
+ }
+}

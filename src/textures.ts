@@ -6,18 +6,20 @@ import { CROPS } from './config';
 // Hình vẽ tay (tạo bằng AI, đã tách nền) nằm trong /assets dạng WebP.
 // Mỗi hình có "khung thiết kế" [rộng, cao]: hình được thu cho vừa khung đó để giữ nguyên bố cục game.
 const BOX: Record<string, [number, number]> = {
-  pot: [112, 104], pot_front: [112, 104], pot_back: [112, 104], seed: [78, 46], sprout: [80, 92],
+  seed: [78, 46], sprout: [80, 92],
   bird0: [104, 84], bird1: [104, 84], bfly0: [72, 62], bfly1: [72, 62],
   coin: [64, 64], gem: [64, 64], star: [64, 64], lock: [80, 80],
   decor_lantern: [72, 118], decor_star: [80, 118], decor_moon: [86, 118], decor_bell: [72, 118],
   mat_plank: [96, 96], mat_paint: [96, 96], mat_nail: [96, 96],
 };
+for (let t = 0; t < 5; t++) for (let k = 0; k < 4; k++) BOX[`pot${t}_s${k}`] = [112, 104];
+for (const g of ['silk', 'honey', 'cloth', 'cake']) BOX[`item_${g}`] = [96, 96];
 for (const c of CROPS) {
   BOX[`ripe_${c.id}`] = [178, 205];
   BOX[`young_${c.id}`] = [150, 150];
   BOX[`item_${c.id}`] = [96, 96];
 }
-export const IMG_KEYS = [...Object.keys(BOX), 'floor', 'vine', 'sky'];
+export const IMG_KEYS = [...Object.keys(BOX), 'floor', 'trunk', 'branch', 'sky', 'b_silk', 'b_bee', 'b_loom', 'b_oven', 'helper0', 'helper1', 'helper2', 'helper3', 'helper4'];
 
 export function queueImages(scene: Phaser.Scene) {
   scene.load.setPath('assets/');
