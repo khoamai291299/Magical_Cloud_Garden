@@ -9,6 +9,11 @@ export interface UIApi {
   setTool(cropId: string | null): void;
   bump(name: 'kho' | 'coins' | 'xp' | 'gems'): void;
   hintDone(step: string): void;
+  openShop(tab?: 'seeds' | 'pots' | 'decor' | 'tools'): void;
+  openKho(tab?: 'crops' | 'mats' | 'bugs'): void;
+  openOrders(): void;
+  openGuide(): void;
+  openDecorSlot(fi: number, si: number): void;
 }
 export interface SceneApi {
   refreshAll(): void;
@@ -20,6 +25,7 @@ export interface SceneApi {
   floorNav(dir: number): void;
   potScreen(fi: number, pi: number): { x: number; y: number };
   layout(): void;
+  stop(): number;
 }
 
 export const bridge = {

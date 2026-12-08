@@ -26,7 +26,8 @@ function measure() {
   stage.style.height = `${sh}px`;
   const fs = `${Phaser.Math.Clamp(sh / GH * 30, 12.5, 30)}px`;
   document.getElementById('ui')!.style.fontSize = fs;
-  document.getElementById('splash')!.style.fontSize = fs;
+  // màn chờ đã gỡ sau khi tải xong → không được để lỗi ở đây chặn việc đổi kích thước khung game
+  const sp = document.getElementById('splash'); if (sp) sp.style.fontSize = fs;
   return gw;
 }
 
@@ -62,16 +63,21 @@ async function boot() {
     setTimeout(() => sp.remove(), 600);
   });
 
+  // đổi kích thước cửa sổ / xoay máy / bật tắt toàn màn hình / đổi zoom → đo lại và dựng lại khung cho khít
   let rt: number | undefined;
-  window.addEventListener('resize', () => {
+  const onResize = () => {
     clearTimeout(rt);
     rt = window.setTimeout(() => {
-      measure();
-      game.scale.setGameSize(W, GH);
+      try { measure(); } catch { /* */ }
+      if (game.scale.width !== W || game.scale.height !== GH) game.scale.setGameSize(W, GH);
       game.scale.refresh();
       bridge.scene?.layout();
     }, 120);
-  });
+  };
+  window.addEventListener('resize', onResize);
+  window.visualViewport?.addEventListener('resize', onResize);
+  document.addEventListener('fullscreenchange', onResize);
+  new ResizeObserver(onResize).observe(document.body);
   document.addEventListener('visibilitychange', () => { if (document.hidden) save(true); });
   window.addEventListener('pagehide', () => save(true));
 }

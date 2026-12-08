@@ -1,9 +1,12 @@
 import {
   ACHS, CROP, CROPS, FLOORS, GOOD, HELPERS, LOGIN_GIFTS, POT_TIERS, RECIPES, SOILS, itemSell, MAT_DROP, MAT_LIST, ORDER_COOLDOWN, ORDER_SLOTS, POTS_PER_FLOOR, START, STAGE_AT,
   levelReward, speedUpCost, storageCap, storageUpgradeCost, xpToNext,
+  BUG, CROP_BUG, DECOR, DECOR_GOLD, DECOR_SLOTS, EVENT_POT, NET_PACK, START_NETS, eventGrade, eventPrice, gradeFx, type PotFx,
+  FORGE, FORGE_MATS, LUCK_BONUS, MAX_PLUS, evBase, evKey, evPlus, ingredientBonus,
 } from './config';
 
-export interface Pot { c: string | null; t: number; pt?: number; sl?: number; }
+// pt: cấp chậu (0–8) · sl: loại đất · ev: chậu sự kiện đang đặt · bug/bt: côn trùng đang bám và lúc xuất hiện
+export interface Pot { c: string | null; t: number; pt?: number; sl?: number; ev?: string | null; bug?: string | null; bt?: number; }
 export interface Floor { open: boolean; pots: Pot[]; }
 export interface Reward { coins?: number; gems?: number; xp?: number; mats?: Record<string, number>; items?: Record<string, number>; }
 export interface Order { items: { crop: string; n: number }[]; reward: Reward; }
@@ -27,6 +30,11 @@ export interface GameState {
   sound: boolean;
   created: number; lastSeen: number;
   hints: Record<string, boolean>;
+  potInv: Record<string, number>;      // chậu sự kiện đang cất trong kho
+  decorInv: Record<string, number>;    // đồ trang trí đang cất
+  decor: (string | null)[][];          // đồ trang trí dưới mỗi tầng mây
+  nets: number;                        // số vợt bắt côn trùng
+  bugs: Record<string, number>;        // bộ sưu tập côn trùng
 }
 
 const KEY = 'maymam.save.v1';
@@ -35,7 +43,7 @@ const emptyPots = () => Array.from({ length: POTS_PER_FLOOR }, () => ({ c: null,
 function fresh(): GameState {
   const now = Date.now();
   return {
-    v: 3, coins: START.coins, gems: START.gems, xp: 0, level: 1,
+    v: 4, coins: START.coins, gems: START.gems, xp: 0, level: 1,
     inv: {}, mats: {}, capLv: 0,
     floors: FLOORS.map((_, i) => ({ open: i === 0, pots: emptyPots() })),
     orders: Array.from({ length: ORDER_SLOTS }, () => ({ order: null, readyAt: 0 })),
@@ -46,6 +54,7 @@ function fresh(): GameState {
     tut: 0,
     builds: {}, helpers: {},
     sound: true, created: now, lastSeen: now, hints: {},
+    potInv: {}, decorInv: {}, decor: FLOORS.map(() => Array(DECOR_SLOTS).fill(null)), nets: START_NETS, bugs: {},
   };
 }
 
@@ -68,7 +77,10 @@ function load(): GameState {
       while (s.orders.length < ORDER_SLOTS) s.orders.push({ order: null, readyAt: 0 });
       s.stats.floors = s.floors.filter(x => x.open).length;
       if ((s.v ?? 1) < 3 && s.hints?.sell) s.tut = 99; // người chơi cũ đã qua hướng dẫn
-      s.v = 3;
+      while (s.decor.length < FLOORS.length) s.decor.push(Array(DECOR_SLOTS).fill(null));
+      s.decor = s.decor.slice(0, FLOORS.length).map(r => { r = r.slice(0, DECOR_SLOTS); while (r.length < DECOR_SLOTS) r.push(null); return r; });
+      s.floors.forEach(fl => fl.pots.forEach(p => { p.pt = Math.min(8, p.pt ?? 0); if (p.ev && !EVENT_POT[evBase(p.ev)]) p.ev = null; }));
+      s.v = 4;
       return s;
     }
   } catch { /* lưu hỏng → bắt đầu mới */ }
@@ -98,10 +110,18 @@ export function on(ev: Ev, fn: (p?: any) => void) { (listeners[ev] ??= []).push(
 export function emit(ev: Ev, p?: any) { (listeners[ev] ?? []).forEach(f => f(p)); }
 
 // ---------------- truy vấn ----------------
-export const growSec = (p: Pot) => p.c ? CROP[p.c].grow * (1 - SOILS[p.sl ?? 0].speed) : 0;
+// hiệu quả của chậu: chậu sự kiện (nếu có) thay cho cấp chậu thường
+export function potFx(p: Pot): PotFx {
+  if (p.ev && EVENT_POT[evBase(p.ev)]) return gradeFx(eventGrade(p.ev));
+  const t = POT_TIERS[p.pt ?? 0];
+  return { speed: t.speed, xp: t.xp, gold: t.gold };
+}
+export const growSec = (p: Pot) => p.c ? CROP[p.c].grow * Math.max(0.3, 1 - SOILS[p.sl ?? 0].speed - potFx(p).speed) : 0;
+// côn trùng bám vào làm cây lớn chậm một nửa cho tới khi bị bắt
+const bugLag = (p: Pot, now: number) => p.bug && p.bt ? 0.5 * Math.max(0, now - p.bt) : 0;
 export function progress(p: Pot, now = Date.now()): number {
   if (!p.c) return 0;
-  return Math.min(1, (now - p.t) / (growSec(p) * 1000));
+  return Math.min(1, (now - p.t - bugLag(p, now)) / (growSec(p) * 1000));
 }
 export function stage(p: Pot, now = Date.now()): number {
   const pr = progress(p, now);
@@ -112,7 +132,7 @@ export function stage(p: Pot, now = Date.now()): number {
 }
 export function remaining(p: Pot, now = Date.now()): number {
   if (!p.c) return 0;
-  return Math.max(0, growSec(p) - (now - p.t) / 1000);
+  return Math.max(0, growSec(p) - (now - p.t - bugLag(p, now)) / 1000);
 }
 export function ripeCount(now = Date.now()): number {
   let n = 0;
@@ -160,26 +180,32 @@ export function plant(fi: number, pi: number, cropId: string): Result {
   return { ok: true };
 }
 
-function harvestRaw(p: Pot): { crop: string; n: number; xp: number; mat?: string } {
+export const decorCount = (fi: number) => (S.decor[fi] ?? []).filter(Boolean).length;
+function harvestRaw(fi: number, p: Pot): { crop: string; n: number; xp: number; mat?: string; coins: number } {
   const crop = p.c!;
-  p.c = null; p.t = 0;
-  const n = 1 + (Math.random() < POT_TIERS[p.pt ?? 0].bonus ? 1 : 0);
+  const fx = potFx(p);
+  p.c = null; p.t = 0; p.bug = null; p.bt = 0;
+  const n = 1;
   S.inv[crop] = (S.inv[crop] ?? 0) + n;
   S.stats.harvest += n;
   let mat: string | undefined;
-  if (Math.random() < MAT_DROP) {
-    mat = MAT_LIST[Math.floor(Math.random() * MAT_LIST.length)].id;
-    S.mats[mat] = (S.mats[mat] ?? 0) + 1;
-  }
-  const xp = CROP[crop].xp + SOILS[p.sl ?? 0].xp;
+  const roll = Math.random();
+  if (roll < MAT_DROP) mat = MAT_LIST[Math.floor(Math.random() * MAT_LIST.length)].id;
+  else if (roll < MAT_DROP + 0.03) mat = Math.random() < 0.7 ? 'feather' : 'dew';
+  else if (roll < MAT_DROP + 0.03 + 0.02 + fx.gold * 0.1) mat = forgeDrop(0);
+  if (mat) S.mats[mat] = (S.mats[mat] ?? 0) + 1;
+  const xp = Math.round((CROP[crop].xp + SOILS[p.sl ?? 0].xp) * (1 + fx.xp));
+  // thêm xu theo cấp chậu + đồ trang trí của tầng
+  const coins = Math.round(CROP[crop].sell * (fx.gold + decorCount(fi) * DECOR_GOLD));
+  if (coins) { S.coins += coins; S.stats.earned += coins; }
   addXp(xp);
-  return { crop, n, xp, mat };
+  return { crop, n, xp, mat, coins };
 }
-export function harvest(fi: number, pi: number): { ok: boolean; reason?: string; crop?: string; xp?: number; mat?: string; n?: number } {
+export function harvest(fi: number, pi: number): { ok: boolean; reason?: string; crop?: string; xp?: number; mat?: string; n?: number; coins?: number } {
   const p = S.floors[fi]?.pots[pi];
   if (!p || !p.c || progress(p) < 1) return { ok: false };
   if (invCount() >= cap()) { emit('full'); return { ok: false, reason: 'full' }; }
-  const r = harvestRaw(p);
+  const r = harvestRaw(fi, p);
   save(); emit('change'); emit('tut', 'harvest');
   return { ok: true, ...r };
 }
@@ -203,12 +229,14 @@ export function canUnlockFloor(fi: number): Result {
   if (fi > 0 && !S.floors[fi - 1].open) return { ok: false, reason: 'prev' };
   if (S.level < d.level) return { ok: false, reason: 'level' };
   if (S.coins < d.cost) return { ok: false, reason: 'coins' };
+  if (Object.entries(d.mats).some(([k, v]) => (S.mats[k] ?? 0) < v)) return { ok: false, reason: 'mats' };
   return { ok: true };
 }
 export function unlockFloor(fi: number): Result {
   const r = canUnlockFloor(fi);
   if (!r.ok) return r;
   S.coins -= FLOORS[fi].cost;
+  for (const [k, v] of Object.entries(FLOORS[fi].mats)) S.mats[k] -= v;
   S.floors[fi].open = true;
   S.stats.floors = S.floors.filter(x => x.open).length;
   save(); emit('change'); emit('tut', 'floor');
@@ -221,7 +249,7 @@ export function speedUp(fi: number, pi: number): Result {
   const cost = speedUpCost(remaining(p));
   if (S.gems < cost) return { ok: false, reason: 'gems' };
   S.gems -= cost;
-  p.t = Date.now() - growSec(p) * 1000;
+  p.t = Date.now() - growSec(p) * 1000; p.bug = null; p.bt = 0;
   save(); emit('change');
   return { ok: true };
 }
@@ -262,6 +290,7 @@ function makeOrder(): Order {
   const xp = items.reduce((a, it) => a + it.n * (CROP[it.crop]?.xp ?? 15), 0);
   const reward: Reward = { coins: Math.round(value * 1.6 + 10), xp: Math.round(xp * 1.5 + 2) };
   if (Math.random() < 0.35) reward.mats = { [MAT_LIST[Math.floor(Math.random() * 3)].id]: 1 };
+  else if (S.level >= 3 && Math.random() < 0.4) reward.mats = { [forgeDrop(0)]: 1 + Math.floor(Math.random() * 2) };
   return { items, reward };
 }
 export function tickOrders(now = Date.now()): boolean {
@@ -350,7 +379,8 @@ export function upgradePot(fi: number, pi: number): Result {
   if (!d) return { ok: false, reason: 'max' };
   if (S.level < d.level) return { ok: false, reason: 'level' };
   if (S.coins < d.coins || S.gems < d.gems) return { ok: false, reason: 'cost' };
-  S.coins -= d.coins; S.gems -= d.gems; p.pt = nt;
+  S.coins -= d.coins; S.gems -= d.gems;
+  keepProgress(p, () => { p.pt = nt; });
   save(); emit('change');
   return { ok: true };
 }
@@ -362,9 +392,169 @@ export function upgradeSoil(fi: number, pi: number, kind: number): Result {
   if (S.coins < d.coins || S.gems < d.gems) return { ok: false, reason: 'cost' };
   S.coins -= d.coins; S.gems -= d.gems;
   // đổi đất giữ nguyên tiến độ cây đang trồng
-  if (p.c) { const pr = progress(p); p.sl = kind; p.t = Date.now() - pr * growSec(p) * 1000; } else p.sl = kind;
+  keepProgress(p, () => { p.sl = kind; });
   save(); emit('change');
   return { ok: true };
+}
+
+// đổi chậu/đất: giữ nguyên % tiến độ của cây đang trồng
+function keepProgress(p: Pot, change: () => void) {
+  if (!p.c) { change(); return; }
+  const now = Date.now(); const pr = progress(p, now); const lag = bugLag(p, now);
+  change();
+  p.t = now - lag - pr * growSec(p) * 1000;
+}
+
+// ---------------- chậu sự kiện ----------------
+export function buyEventPot(id: string): Result {
+  const d = EVENT_POT[id]; if (!d) return { ok: false, reason: 'none' };
+  if (S.level < d.level) return { ok: false, reason: 'level' };
+  const c = eventPrice(id);
+  if (S.coins < c.coins || S.gems < c.gems) return { ok: false, reason: 'cost' };
+  S.coins -= c.coins; S.gems -= c.gems;
+  S.potInv[id] = (S.potInv[id] ?? 0) + 1;
+  save(); emit('change');
+  return { ok: true };
+}
+export function placeEventPot(fi: number, pi: number, id: string | null): Result {
+  const p = S.floors[fi]?.pots[pi]; if (!p) return { ok: false, reason: 'none' };
+  if (id && !(S.potInv[id] > 0)) return { ok: false, reason: 'none' };
+  keepProgress(p, () => {
+    if (p.ev) S.potInv[p.ev] = (S.potInv[p.ev] ?? 0) + 1;
+    p.ev = id;
+    if (id) { S.potInv[id]--; if (!S.potInv[id]) delete S.potInv[id]; }
+  });
+  save(); emit('change');
+  return { ok: true };
+}
+
+// ---------------- lò nâng cấp chậu sự kiện ----------------
+export type ForgeTarget = { kind: 'slot'; fi: number; pi: number } | { kind: 'inv'; key: string };
+export const forgeKey = (t: ForgeTarget) => t.kind === 'slot' ? S.floors[t.fi]?.pots[t.pi]?.ev ?? null : t.key;
+export function forgeRate(key: string, ingredients: string[], luck: boolean) {
+  const st = FORGE[evPlus(key)]; if (!st) return 0;
+  return Math.min(0.98, st.rate + ingredients.reduce((a, k) => a + ingredientBonus(k), 0) + (luck ? LUCK_BONUS : 0));
+}
+export function buyForgeMat(id: string, n = 1): Result {
+  const d = FORGE_MATS.find(m => m.id === id); if (!d) return { ok: false, reason: 'none' };
+  if (S.gems < d.gems * n) return { ok: false, reason: 'gems' };
+  S.gems -= d.gems * n; S.mats[id] = (S.mats[id] ?? 0) + n;
+  save(); emit('change');
+  return { ok: true };
+}
+export function forgePot(t: ForgeTarget, ingredients: string[], luck: boolean): { ok: boolean; reason?: string; success?: boolean; key?: string } {
+  const key = forgeKey(t); if (!key) return { ok: false, reason: 'none' };
+  const lv = evPlus(key); const st = FORGE[lv];
+  if (!st || lv >= MAX_PLUS) return { ok: false, reason: 'max' };
+  if (ingredients.length !== st.pots) return { ok: false, reason: 'pots' };
+  // đếm chậu nguyên liệu trong kho (không tính chính chậu đang nâng nếu nó nằm trong kho)
+  const need: Record<string, number> = {};
+  for (const k of ingredients) need[k] = (need[k] ?? 0) + 1;
+  if (t.kind === 'inv') need[key] = (need[key] ?? 0) + 1;
+  if (Object.entries(need).some(([k, n]) => (S.potInv[k] ?? 0) < n)) return { ok: false, reason: 'pots' };
+  if (Object.entries(st.mats).some(([k, n]) => (S.mats[k] ?? 0) < n)) return { ok: false, reason: 'mats' };
+  if (S.coins < st.coins) return { ok: false, reason: 'coins' };
+  if (luck && !(S.mats.luck > 0)) return { ok: false, reason: 'luck' };
+  const rate = forgeRate(key, ingredients, luck);
+  S.coins -= st.coins;
+  for (const [k, n] of Object.entries(st.mats)) S.mats[k] -= n;
+  for (const k of ingredients) { S.potInv[k]--; if (!S.potInv[k]) delete S.potInv[k]; }
+  if (luck) S.mats.luck--;
+  const success = Math.random() < rate;
+  const nk = evKey(evBase(key), lv + 1);
+  if (success) {
+    if (t.kind === 'slot') { const p = S.floors[t.fi].pots[t.pi]; keepProgress(p, () => { p.ev = nk; }); }
+    else { S.potInv[key]--; if (!S.potInv[key]) delete S.potInv[key]; S.potInv[nk] = (S.potInv[nk] ?? 0) + 1; }
+    S.stats.forge = (S.stats.forge ?? 0) + 1;
+  }
+  save(); emit('change');
+  return { ok: true, success, key: success ? nk : key };
+}
+
+// ---------------- đồ trang trí ----------------
+export function buyDecor(id: string): Result {
+  const d = DECOR[id]; if (!d) return { ok: false, reason: 'none' };
+  if (S.level < d.level) return { ok: false, reason: 'level' };
+  if (S.coins < d.coins || S.gems < d.gems) return { ok: false, reason: 'cost' };
+  S.coins -= d.coins; S.gems -= d.gems;
+  S.decorInv[id] = (S.decorInv[id] ?? 0) + 1;
+  save(); emit('change');
+  return { ok: true };
+}
+export function placeDecor(fi: number, si: number, id: string | null): Result {
+  const row = S.decor[fi]; if (!row || si < 0 || si >= row.length) return { ok: false, reason: 'none' };
+  if (id && !(S.decorInv[id] > 0)) return { ok: false, reason: 'none' };
+  const old = row[si];
+  if (old) S.decorInv[old] = (S.decorInv[old] ?? 0) + 1;
+  row[si] = id;
+  if (id) { S.decorInv[id]--; if (!S.decorInv[id]) delete S.decorInv[id]; }
+  save(); emit('change');
+  return { ok: true };
+}
+
+// ---------------- côn trùng & vợt ----------------
+export function buyNets(): Result {
+  if (S.coins < NET_PACK.coins) return { ok: false, reason: 'coins' };
+  S.coins -= NET_PACK.coins; S.nets += NET_PACK.n;
+  save(); emit('change');
+  return { ok: true };
+}
+export const bugTotal = () => S.floors.reduce((a, f) => a + f.pots.filter(p => p.bug).length, 0);
+// gọi định kỳ khi đang chơi: côn trùng tìm đến các cây đang lớn (tối đa 3 con cùng lúc)
+export function spawnBugs(now = Date.now()): { fi: number; pi: number }[] {
+  const out: { fi: number; pi: number }[] = [];
+  if (S.tut < 4) return out;   // tân thủ chưa xong phần đầu hướng dẫn thì chưa có sâu
+  let total = bugTotal();
+  S.floors.forEach((f, fi) => {
+    if (!f.open) return;
+    f.pots.forEach((p, pi) => {
+      if (total >= 3 || !p.c || p.bug || S.helpers[fi]?.on) return;
+      const pr = progress(p, now);
+      if (pr < 0.15 || pr > 0.85 || growSec(p) < 25) return;
+      if (Math.random() > 0.014) return;
+      p.bug = Math.random() < 0.08 ? 'dragonfly' : CROP_BUG[p.c] ?? 'ladybug';
+      p.bt = now; total++;
+      out.push({ fi, pi });
+    });
+  });
+  if (out.length) { save(); emit('change'); }
+  return out;
+}
+// nguyên liệu lò nâng chậu: thỏi kim loại & đá quý, tầng cao rơi đồ quý hơn
+export function forgeDrop(fi: number): string {
+  const r = Math.random() - fi * 0.05;
+  const pool = r < 0.06 ? ['ing_pt', 'gem_rb'] : r < 0.2 ? ['ing_au', 'gem_gr'] : r < 0.5 ? ['ing_ag', 'gem_or'] : ['ing_cu', 'gem_pu'];
+  return pool[Math.floor(Math.random() * 2)];
+}
+// bảng rơi vật phẩm mở tầng: côn trùng quý và tầng cao rơi đồ hiếm hơn
+function bugDrop(bug: string, fi: number): string | undefined {
+  const r = Math.random();
+  const rare = BUG[bug]?.rare ? 0.15 : 0;
+  if (r < 0.04 + fi * 0.03 + rare) return 'star';
+  if (r < 0.14 + fi * 0.06 + rare) return 'shard';
+  if (r < 0.38 + fi * 0.04) return 'dew';
+  if (r < 0.75) return 'feather';
+  return undefined;
+}
+export function catchBug(fi: number, pi: number): { ok: boolean; reason?: string; bug?: string; xp?: number; coins?: number; mat?: string; forge?: string } {
+  const p = S.floors[fi]?.pots[pi];
+  if (!p?.bug) return { ok: false, reason: 'none' };
+  if (S.nets <= 0) return { ok: false, reason: 'nets' };
+  const now = Date.now();
+  const bug = p.bug;
+  S.nets--;
+  p.t += bugLag(p, now); p.bug = null; p.bt = 0;
+  S.bugs[bug] = (S.bugs[bug] ?? 0) + 1;
+  S.stats.bugs = (S.stats.bugs ?? 0) + 1;
+  const d = BUG[bug];
+  const mat = bugDrop(bug, fi);
+  if (mat) S.mats[mat] = (S.mats[mat] ?? 0) + 1;
+  const forge = Math.random() < 0.35 ? forgeDrop(fi) : undefined;
+  if (forge) S.mats[forge] = (S.mats[forge] ?? 0) + 1;
+  S.coins += d.coins; S.stats.earned += d.coins;
+  addXp(d.xp);
+  save(); emit('change'); emit('tut', 'bug');
+  return { ok: true, bug, xp: d.xp, coins: d.coins, mat, forge };
 }
 
 // ---------------- nhà sản xuất ----------------
@@ -427,10 +617,11 @@ export function tickHelpers(now = Date.now()): { fi: number; pi: number; crop: s
     for (let pi = 0; pi < fl.pots.length; pi++) {
       const p = fl.pots[pi];
       for (let guard = 0; guard < 60; guard++) {
+        if (p.bug) { p.t += bugLag(p, now); p.bug = null; p.bt = 0; }   // trợ thủ đuổi côn trùng giúp
         if (p.c && progress(p, now) >= 1) {
           if (invCount() >= cap()) break;
           const ripeAt = p.t + growSec(p) * 1000;
-          harvestRaw(p);
+          harvestRaw(fi, p);
           acts.push({ fi, pi, crop: h.crop });
           if (S.coins < crop.seed) break;
           S.coins -= crop.seed; p.c = h.crop; p.t = Math.min(now, ripeAt);

@@ -1,9 +1,15 @@
 import Phaser from 'phaser';
-import { ACHS, CROP, CROPS, FLOORS, GAME_NAME, GOODS, HELPERS, MAT_LIST, POT_TIERS, RECIPES, SOILS, VERSION, W, itemName, itemSell, speedUpCost, storageUpgradeCost, xpToNext } from './config';
+import {
+  ACHS, CROP, CROPS, FLOORS, GAME_NAME, GOODS, HELPERS, MAT_LIST, POT_TIERS, RECIPES, SOILS, VERSION, W, itemName, itemSell, speedUpCost, storageUpgradeCost, xpToNext,
+  BUGS, BUG, CROP_BUG, DECOR, DECORS, EVENT_POT, EVENT_POTS, NET_PACK, POT_SETS, UNLOCK_MATS, currentCg, currentZd, eventGrade, eventPrice, gradeFx, inSeason, matName, potTexKey, type PotFx,
+  FORGE, FORGE_MATS, MAX_PLUS, evBase, evPlus,
+} from './config';
 import {
   S, achClaimable, achState, canDeliver, canUnlockFloor, cap, claimAch, claimMail, dailyLogin, deliver, invCount, on, progress,
   remaining, resetGame, ripeCount, save, sell, sendMail, setTut, skipOrder, speedUp, tickOrders, unlockFloor, upgradeStorage,
   buildState, canCraft, collectCraft, hireHelper, speedCraft, startCraft, toggleHelper, upgradePot, upgradeSoil,
+  buyDecor, buyEventPot, buyNets, decorCount, placeDecor, placeEventPot, potFx,
+  buyForgeMat, forgeKey, forgePot, forgeRate, type ForgeTarget,
   type Reward,
 } from './state';
 import { bridge } from './bridge';
@@ -62,6 +68,7 @@ export function initUI(g: Phaser.Game) {
         <div class="xp"><div class="xp-fill" id="xpfill"></div><span id="xptext"></span></div></div>
       <div class="pill" id="coins">${COIN()}<b>0</b></div>
       <div class="pill" id="gems">${GEM()}<b>0</b></div>
+      <button class="pill sm" id="nets" aria-label="Vợt bắt côn trùng">${img('ic_net')}<b>0</b></button>
     </div>
     <div class="col col-l">
       <button class="hb" id="b-ach"><div class="ic">${icon('trophy')}</div><span class="lb out">Thành tích</span><i class="badge" id="bd-ach"></i></button>
@@ -99,7 +106,8 @@ export function initUI(g: Phaser.Game) {
 
   const click = (id: string, fn: () => void) => { $(id).onclick = () => { sfx.click(); fn(); }; };
   click('#b-seeds', () => openSeeds());
-  click('#b-shop', () => openSeeds());
+  click('#b-shop', () => openShop('seeds'));
+  click('#nets', () => openShop('tools'));
   click('#b-kho', () => openKho('crops'));
   click('#b-set', openSettings);
   click('#b-friends', () => toast('Bạn bè sẽ có ở bản tới: thăm vườn, giúp bắt sâu, tặng quà!', 'info'));
@@ -109,10 +117,9 @@ export function initUI(g: Phaser.Game) {
   click('#b-guide', () => { if (S.tut >= TUT.length) { setTut(0); } showGuide(true); });
   click('#nav-top', () => bridge.scene.floorNav(1));
   click('#nav-bottom', () => bridge.scene.floorNav(-1));
-  game.events.on('floor', (fi: number) => {
-    let top = 0; S.floors.forEach((f, i) => { if (f.open) top = i; });
-    $('#nav-top').classList.toggle('dim', fi >= Math.min(FLOORS.length - 1, top + 1));
-    $('#nav-bottom').classList.toggle('dim', fi <= 0);
+  game.events.on('floor', (st: number, top: number) => {
+    $('#nav-top').classList.toggle('dim', st >= top);
+    $('#nav-bottom').classList.toggle('dim', st <= 0);
   });
   $('#nav-bottom').classList.add('dim');
   click('#tb-x', () => setTool(null));
@@ -120,7 +127,11 @@ export function initUI(g: Phaser.Game) {
   $('#g-skip').onclick = () => { sfx.click(); setTut(99); showGuide(false); toast('Đã tắt hướng dẫn. Bấm Bé Mây để xem lại.', 'info'); };
   $('#modal').addEventListener('pointerdown', (e) => { if (e.target === $('#modal') && !modalLocked) closeModal(); });
 
-  bridge.ui = { openSeeds, potTip, hideTip, unlockDialog, toast, anchor, setTool, bump, hintDone: () => {} };
+  bridge.ui = {
+    openSeeds, potTip, hideTip, unlockDialog, toast, anchor, setTool, bump, hintDone: () => {},
+    openShop, openKho: (t) => openKho(t ?? 'crops'), openOrders, openDecorSlot,
+    openGuide: () => { if (S.tut >= TUT.length) setTut(0); showGuide(true); },
+  };
   Object.assign(bridge.ui, { openBuilding, openHelper, openPotUpgrade });
 
   on('change', renderHud);
@@ -149,6 +160,8 @@ function renderHud() {
   $('#xptext').textContent = `${S.xp}/${need}`;
   $('#coins b').textContent = fmt(S.coins);
   $('#gems b').textContent = fmt(S.gems);
+  $('#nets b').textContent = fmt(S.nets);
+  $('#nets').classList.toggle('warn', S.nets <= 0);
   if (lastCoins >= 0 && S.coins < lastCoins) flash('#coins', 'down');
   if (lastGems >= 0 && S.gems < lastGems) flash('#gems', 'down');
   lastCoins = S.coins; lastGems = S.gems;
@@ -226,9 +239,10 @@ function openSeeds(target?: { fi: number; pi: number }) {
   }).join('')}</div></div>
   <p class="txt" style="color:#fff3c8">${target ? 'Chọn hạt để gieo vào chậu này' : 'Chọn hạt rồi chạm hoặc vuốt qua các chậu trống'}</p>`;
   const potHead = target ? potHeader(target.fi, target.pi) : '';
-  openModal(panel('Cửa hàng hạt giống', potHead + body), 'seeds');
+  openModal(panel('Cửa hàng hạt giống', potHead + body, { extra: target ? '' : shopTabs('seeds') }), 'seeds');
+  bindShopTabs();
   const up = document.getElementById('pot-up');
-  if (up && target) up.onclick = () => { sfx.click(); openPotUpgrade(target.fi, target.pi); };
+  if (up && target) up.onclick = () => { sfx.click(); openPotUpgrade(target.fi, target.pi, 'tier'); };
   $('#card').querySelectorAll<HTMLButtonElement>('.slot[data-id]').forEach(b => {
     b.onclick = () => {
       const c = CROP[b.dataset.id!];
@@ -241,9 +255,9 @@ function openSeeds(target?: { fi: number; pi: number }) {
 }
 
 // ================= kho =================
-let khoTab: 'crops' | 'mats' = 'crops';
+let khoTab: 'crops' | 'mats' | 'bugs' = 'crops';
 let selId = ''; let selN = 1;
-function openKho(tab: 'crops' | 'mats' = khoTab) {
+function openKho(tab: 'crops' | 'mats' | 'bugs' = khoTab) {
   khoTab = tab;
   const n = invCount(), c = cap();
   const capBar = `<div class="cap"><div class="capbar ${n >= c ? 'full' : ''}"><i style="width:${Math.min(100, n / c * 100)}%"></i><span>Sức chứa ${n}/${c}</span></div>
@@ -265,20 +279,33 @@ function openKho(tab: 'crops' | 'mats' = khoTab) {
         <button class="btn green" id="s-sell" style="margin-top:.3em">Bán cho Bác Gấu</button></div>`
       : `<div class="detail"><p class="txt">Chọn một món trong kho để bán.</p></div>`;
     body = `${capBar}<div class="cols"><div class="inner dark" style="flex:1">${grid}</div><div class="inner" style="flex:none">${det}</div></div>`;
+  } else if (khoTab === 'bugs') {
+    const total = BUGS.reduce((a, b) => a + (S.bugs[b.id] ?? 0), 0);
+    body = `<div class="inner"><p class="txt">Bộ sưu tập côn trùng · đã bắt <b>${total}</b> con · còn <b>${S.nets}</b> vợt</p>
+      <div class="grid bugs">${BUGS.map(b => { const n = S.bugs[b.id] ?? 0; const crop = Object.entries(CROP_BUG).find(([, v]) => v === b.id)?.[0];
+        return `<div class="slot ${n ? '' : 'unknown'}">${img('bug_' + b.id)}<span class="n out">${n ? 'x' + n : '?'}</span>
+          <small class="bname">${n ? b.name : '???'}</small>${crop ? `<span class="bcrop">${itemSVG(crop)}</span>` : ''}</div>`; }).join('')}</div>
+      <p class="txt">Mỗi loại cây có một loài côn trùng riêng. Côn trùng làm cây lớn chậm lại, hãy bắt chúng bằng vợt để nhận xu, kinh nghiệm và vật phẩm mở tầng.</p></div>`;
   } else {
     const cost = storageUpgradeCost(S.capLv);
     body = `${capBar}<div class="inner"><p class="txt">Gom đủ vật liệu để nâng sức chứa kho lên <b>${cap() + 25}</b>. Vật liệu rơi ngẫu nhiên khi thu hoạch và giao đơn hàng.</p>
       <div class="matreq">${MAT_LIST.map(m => { const have = S.mats[m.id] ?? 0; return `<div><div class="slot">${matSVG(m.id)}</div>
         <small class="${have >= cost.mats ? 'ok' : 'no'}">${have}/${cost.mats}</small><small>${m.name}</small></div>`; }).join('')}</div>
       <div class="cols" style="gap:.4em"><button class="btn green wide" id="u-mat" ${MAT_LIST.every(m => (S.mats[m.id] ?? 0) >= cost.mats) ? '' : 'disabled'}>Nâng cấp bằng vật liệu</button>
-      <button class="btn purple wide" id="u-gem">Nâng cấp ngay · ${cost.gems} ${GEM()}</button></div></div>`;
+      <button class="btn purple wide" id="u-gem">Nâng cấp ngay · ${cost.gems} ${GEM()}</button></div>
+      <h4 class="sec">Vật phẩm mở tầng mây</h4>
+      <div class="matreq">${UNLOCK_MATS.map(m => `<div><div class="slot">${matSVG(m.id)}<span class="n out">x${S.mats[m.id] ?? 0}</span></div><small>${m.name}</small></div>`).join('')}
+        <div><div class="slot">${img('ic_net')}<span class="n out">x${S.nets}</span></div><small>Vợt</small></div></div>
+      <p class="txt">Bắt côn trùng để nhặt Lông mây, Giọt sương, Mảnh cầu vồng, Sao ước.</p></div>`;
   }
   const tabs = `<div class="tabs"><button class="tab ${khoTab === 'crops' ? 'on' : ''}" id="t-crops">${icon('crate')}</button>
-    <button class="tab ${khoTab === 'mats' ? 'on' : ''}" id="t-mats">${matSVG('plank')}</button></div>`;
+    <button class="tab ${khoTab === 'mats' ? 'on' : ''}" id="t-mats">${matSVG('plank')}</button>
+    <button class="tab ${khoTab === 'bugs' ? 'on' : ''}" id="t-bugs">${img('ic_jar')}</button></div>`;
   openModal(panel('Kho nông sản', body, { extra: tabs + `<div class="npc-peek">${img('npc_gau')}</div>` }), 'kho');
   $('#t-crops').onclick = () => { sfx.click(); openKho('crops'); };
   $('#t-mats').onclick = () => { sfx.click(); openKho('mats'); };
-  $('#k-up').onclick = () => { sfx.click(); openKho('mats'); };
+  $('#t-bugs').onclick = () => { sfx.click(); openKho('bugs'); };
+  const ku = document.getElementById('k-up'); if (ku) ku.onclick = () => { sfx.click(); openKho('mats'); };
   $('#card').querySelectorAll<HTMLButtonElement>('.slot[data-id]').forEach(b => b.onclick = () => { sfx.click(); selId = b.dataset.id!; selN = 1; openKho('crops'); });
   if (khoTab === 'crops' && selId) {
     const upd = () => { $('#s-n').textContent = String(selN); $('#s-price').textContent = fmt(selN * itemSell(selId)); };
@@ -445,7 +472,9 @@ function unlockDialog(fi: number) {
   const body = `<div class="inner"><p class="txt">Thêm 6 chậu mới trên một tầng mây cao hơn.</p>
     <ul class="req">${!prevOk ? `<li class="no">Mở Tầng ${fi} trước</li>` : ''}
       <li class="${S.level >= d.level ? 'ok' : 'no'}">${STAR()} Đạt cấp ${d.level} <small>(hiện tại: ${S.level})</small></li>
-      <li class="${S.coins >= d.cost ? 'ok' : 'no'}">${COIN()} ${fmt(d.cost)} xu <small>(đang có: ${fmt(S.coins)})</small></li></ul>
+      <li class="${S.coins >= d.cost ? 'ok' : 'no'}">${COIN()} ${fmt(d.cost)} xu <small>(đang có: ${fmt(S.coins)})</small></li>
+      ${Object.entries(d.mats).map(([k, v]) => { const have = S.mats[k] ?? 0; return `<li class="${have >= v ? 'ok' : 'no'}">${matSVG(k)} ${v} ${matName(k)} <small>(đang có: ${have})</small></li>`; }).join('')}</ul>
+    <p class="txt" style="font-size:.62em">Ván gỗ, sơn, đinh rơi khi thu hoạch & giao hàng. Lông mây, giọt sương, mảnh cầu vồng, sao ước có được khi bắt côn trùng.</p>
     <button class="btn green wide" id="do-unlock" ${r.ok ? '' : 'disabled'}>${r.ok ? `Mở khóa · ${fmt(d.cost)} xu` : 'Chưa đủ điều kiện'}</button></div>`;
   openModal(panel(`Mở Tầng ${fi + 1}`, body, { sm: true }), 'unlock');
   $('#do-unlock').onclick = () => {
@@ -506,7 +535,7 @@ function renderTip() {
     tip.dataset.key = key;
     tip.innerHTML = `<div class="tip-head">${itemSVG(p.c)}<div><b>${CROP[p.c].name}</b><small id="tip-rem"></small></div></div>
       <div class="bar"><i id="tip-bar"></i></div>
-      <div class="cols" style="gap:.3em"><button class="btn sm purple" id="speed">Chín ngay · <span id="tip-cost"></span> ${GEM()}</button><button class="btn sm" id="tip-up">Chậu & đất</button></div>`;
+      <div class="cols" style="gap:.3em"><button class="btn sm purple" id="speed">Chín ngay · <span id="tip-cost"></span> ${GEM()}</button><button class="btn sm" id="tip-up">Đổi chậu</button></div>`;
     const { fi, pi } = tipPot;
     $('#tip-up').onclick = (e) => { e.stopPropagation(); hideTip(); sfx.click(); openPotUpgrade(fi, pi); };
     $('#speed').onclick = (e) => {
@@ -531,7 +560,8 @@ const TUT: Step[] = [
   { text: 'Bác Gấu đang cần lúa mì! Mở <b>Giao hàng</b> rồi bấm <b>Giao hàng</b> khi đủ hàng.', target: '#b-orders', until: 'order' },
   { text: 'Xuất sắc! Mở <b>Kho</b> để xem nông sản và bán bớt cho Bác Gấu.', target: '#b-kho', until: 'sell' },
   { text: 'Hộp thư có <b>quà chào mừng</b> đấy, mở ra nhận đi!', target: '#b-mail', until: 'mail' },
-  { text: 'Lên <b>cấp 2</b> là mở được <b>Tầng 2</b>. <b>Lăn chuột</b> hoặc <b>vuốt</b> để đi giữa các tầng mây trên cây đậu thần nhé!', target: '#nav-top', next: true },
+  { text: 'Mỗi tầng mây cần <b>vật phẩm riêng</b> để mở: Tầng 2 cần ván gỗ và <b>lông mây</b>. Côn trùng bám vào cây, hãy <b>chạm để bắt bằng vợt</b> và nhặt vật phẩm!', target: '#nets', next: true },
+  { text: '<b>Lăn chuột</b> hoặc <b>vuốt</b> để đi từng tầng một: mặt đất có <b>Cửa hàng, Kho, Nhà trang trí</b>; phía trên là các tầng mây trên cây đậu thần!', target: '#nav-top', next: true },
   { text: 'Bạn đã sẵn sàng rồi! Nhớ ghé <b>Thành tích</b> để nhận thưởng. Mình gửi quà hoàn thành vào Hộp thư rồi đó!', target: '#b-ach', next: true,
     onEnter: () => { sendMail(({ from: 'may', title: 'Quà hoàn thành hướng dẫn', body: 'Bạn học nhanh lắm! Đây là quà của Bé Mây.', reward: { coins: 150, gems: 5, mats: { plank: 1, paint: 1, nail: 1 } } })); } },
 ];
@@ -540,6 +570,7 @@ function showGuide(on: boolean) {
   const g = $('#guide');
   if (!on || S.tut >= TUT.length) { g.classList.remove('show'); $('#hand').classList.remove('show'); $('#ring').classList.remove('show'); return; }
   const st = TUT[S.tut];
+  if ((st.target === 'pot' || st.target === 'pots') && bridge.scene?.stop() === 0) bridge.scene.scrollToFloor(0);
   $('#g-txt').innerHTML = st.text;
   $('#g-next').style.display = st.next ? '' : 'none';
   $('#g-skip').style.display = S.tut === 0 ? '' : 'none';
@@ -598,34 +629,58 @@ function placeGuide() {
   hand.classList.add('show'); ring.classList.toggle('show', !hand.classList.contains('swipe'));
 }
 
-// ================= NÂNG CẤP CHẬU & ĐẤT =================
+// ================= CHẬU & ĐẤT =================
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+function fxHTML(f: PotFx) {
+  if (!f.speed && !f.xp && !f.gold) return '<span class="fx none">Chậu cơ bản</span>';
+  return `<span class="fx">⏱ -${pct(f.speed)}</span><span class="fx">${STAR()}+${pct(f.xp)}</span><span class="fx">${COIN()}+${pct(f.gold)}</span>`;
+}
+const stars = (g: number) => `<span class="gstars">${'★'.repeat(Math.min(6, g))}${g > 6 ? `<i>+${g - 6}</i>` : ''}</span>`;
+const evName = (key: string) => `${EVENT_POT[evBase(key)].name}${evPlus(key) ? ` <b class="plus">+${evPlus(key)}</b>` : ''}`;
+const evImg = (key: string) => img('pot_' + evBase(key));
 function potHeader(fi: number, pi: number) {
   const p = S.floors[fi].pots[pi];
-  const t = POT_TIERS[p.pt ?? 0], so = SOILS[p.sl ?? 0];
-  return `<div class="pothead"><div class="slot">${img(`pot${p.pt ?? 0}_s${p.sl ?? 0}`)}</div>
-    <div class="tx"><b>${t.name} · ${so.name}</b><small>${t.bonus ? `+${Math.round(t.bonus * 100)}% cơ hội thêm nông sản` : 'Chưa có thưởng sản lượng'} · ${so.speed ? `lớn nhanh hơn ${Math.round(so.speed * 100)}%` : 'tốc độ thường'}</small></div>
-    <button class="btn sm green" id="pot-up">Nâng cấp</button></div>`;
+  const name = p.ev ? evName(p.ev) : POT_TIERS[p.pt ?? 0].name;
+  return `<div class="pothead"><div class="slot">${img(potTexKey(p.pt ?? 0, p.ev))}</div>
+    <div class="tx"><b>${name} · ${SOILS[p.sl ?? 0].name}</b><div class="fxs">${fxHTML(potFx(p))}</div></div>
+    <button class="btn sm green" id="pot-up">Đổi chậu</button></div>`;
 }
 function costHTML(c: { coins: number; gems: number }) {
   return `${c.coins ? `${COIN()}${fmt(c.coins)}` : ''}${c.gems ? ` ${GEM()}${c.gems}` : ''}`;
 }
-function openPotUpgrade(fi: number, pi: number) {
+let potTab: 'tier' | 'event' | 'soil' = 'tier';
+function openPotUpgrade(fi: number, pi: number, tab = potTab) {
+  potTab = tab;
   const p = S.floors[fi].pots[pi];
   const pt = p.pt ?? 0, sl = p.sl ?? 0;
-  const nt = POT_TIERS[pt + 1];
-  const potRow = POT_TIERS.map((t, i) => `<div class="tier ${i === pt ? 'on' : ''} ${i < pt ? 'past' : ''}"><div class="slot">${img(`pot${i}_s${sl}`)}</div><small>${t.name}</small><small class="eff">+${Math.round(t.bonus * 100)}%</small></div>`).join('');
-  const soilRow = SOILS.map((so, i) => {
-    const locked = S.level < so.level;
-    return `<button class="tier soil ${i === sl ? 'on' : ''} ${i < sl ? 'past' : ''}" data-soil="${i}" ${i <= sl ? 'disabled' : ''}>
-      <div class="slot">${img(`soil${i}`)}</div><small>${so.name}</small><small class="eff">${so.speed ? `-${Math.round(so.speed * 100)}% thời gian` : 'thường'}${so.xp ? ` · +${so.xp} XP` : ''}</small>
-      ${i > sl ? `<span class="cost">${locked ? `Cấp ${so.level}` : costHTML(so)}</span>` : i === sl ? '<span class="cost">Đang dùng</span>' : ''}</button>`;
-  }).join('');
-  const body = `<div class="inner">
-    <h4 class="sec">Chậu · cơ hội thu thêm nông sản</h4><div class="tiers">${potRow}</div>
-    ${nt ? `<button class="btn green wide" id="pu-pot" ${S.level < nt.level ? 'disabled' : ''}>${S.level < nt.level ? `Cần cấp ${nt.level} để lên ${nt.name}` : `Nâng lên ${nt.name} · ${costHTML(nt)}`}</button>` : '<p class="txt">Chậu đã đạt cấp cao nhất!</p>'}
-    <h4 class="sec">Đất · cây lớn nhanh hơn, thêm kinh nghiệm</h4><div class="tiers">${soilRow}</div>
-    <p class="txt">Đổi đất không làm mất cây đang trồng. Chậu ở Tầng ${fi + 1}, ô số ${pi + 1}.</p></div>`;
-  openModal(panel('Chậu & đất', body), 'pot');
+  let inner = '';
+  if (tab === 'tier') {
+    const nt = POT_TIERS[pt + 1];
+    const row = POT_TIERS.map((t, i) => `<div class="tier ${i === pt ? 'on' : ''} ${i < pt ? 'past' : ''}"><div class="slot wide">${img(`pot_t${i}`)}</div>
+      <small>${t.name.replace('Chậu ', '')}</small><small class="eff">${i ? `-${pct(t.speed)} · +${pct(t.gold)}` : 'cơ bản'}</small></div>`).join('');
+    inner = `<p class="txt">9 cấp chậu: lớn nhanh hơn, thêm <b>kinh nghiệm</b> và <b>xu</b> mỗi lần thu hoạch.${p.ev ? ' <b>Đang đặt chậu sự kiện</b>, cất đi để dùng lại chậu này.' : ''}</p>
+      <div class="tiers t9">${row}</div>
+      ${nt ? `<button class="btn green wide" id="pu-pot" ${S.level < nt.level ? 'disabled' : ''}>${S.level < nt.level ? `Cần cấp ${nt.level} để lên ${nt.name}` : `Nâng lên ${nt.name} · ${costHTML(nt)}`}</button>` : '<p class="txt">Chậu đã đạt cấp cao nhất!</p>'}`;
+  } else if (tab === 'event') {
+    const owned = Object.entries(S.potInv).filter(([, n]) => n > 0);
+    const cur = p.ev ? `<div class="evcur">${evImg(p.ev)}<div><b>${evName(p.ev)}</b> ${stars(eventGrade(p.ev))}<div class="fxs">${fxHTML(gradeFx(eventGrade(p.ev)))}</div></div>
+      <div class="cols" style="gap:.3em;flex:none">${evPlus(p.ev) < MAX_PLUS ? '<button class="btn sm purple" id="ev-forge">Nâng cấp</button>' : ''}<button class="btn sm" id="ev-off">Cất vào kho</button></div></div>` : '';
+    inner = `${cur}<p class="txt">Chậu sự kiện giúp cây <b>chín nhanh hơn</b>, thêm <b>kinh nghiệm & xu</b> theo bậc sao. Chậu con giáp của năm và cung hoàng đạo của tháng được <b>+1 sao</b>.</p>
+      ${owned.length ? `<div class="grid evgrid">${owned.map(([id, n]) => `<button class="slot ev" data-ev="${id}">${evImg(id)}<span class="n out">x${n}</span>${evPlus(id) ? `<span class="pl out">+${evPlus(id)}</span>` : ''}${stars(eventGrade(id))}</button>`).join('')}</div>`
+        : `<div class="empty">${img('pot_noel1')}Chưa có chậu sự kiện nào.</div>`}
+      <div class="cols" style="gap:.4em"><button class="btn blue wide" id="ev-shop">Mua chậu sự kiện</button><button class="btn purple wide" id="ev-lo">Lò nâng cấp chậu</button></div>`;
+  } else {
+    const soilRow = SOILS.map((so, i) => {
+      const locked = S.level < so.level;
+      return `<button class="tier soil ${i === sl ? 'on' : ''} ${i < sl ? 'past' : ''}" data-soil="${i}" ${i <= sl ? 'disabled' : ''}>
+        <div class="slot">${img(`soil${i}`)}</div><small>${so.name}</small><small class="eff">${so.speed ? `-${pct(so.speed)} thời gian` : 'thường'}${so.xp ? ` · +${so.xp} XP` : ''}</small>
+        ${i > sl ? `<span class="cost">${locked ? `Cấp ${so.level}` : costHTML(so)}</span>` : i === sl ? '<span class="cost">Đang dùng</span>' : ''}</button>`;
+    }).join('');
+    inner = `<p class="txt">Đất tốt giúp cây lớn nhanh và thêm kinh nghiệm. Đổi đất không làm mất cây đang trồng.</p><div class="tiers">${soilRow}</div>`;
+  }
+  const seg = `<div class="seg"><button class="${tab === 'tier' ? 'on' : ''}" data-pt="tier">Cấp chậu</button><button class="${tab === 'event' ? 'on' : ''}" data-pt="event">Chậu sự kiện</button><button class="${tab === 'soil' ? 'on' : ''}" data-pt="soil">Đất</button></div>`;
+  openModal(panel(`Chậu · Tầng ${fi + 1} ô ${pi + 1}`, `<div class="inner">${potHeader(fi, pi).replace(/<button[^>]*id="pot-up"[^>]*>.*?<\/button>/, '')}${seg}${inner}</div>`), 'pot');
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-pt]').forEach(b => b.onclick = () => { sfx.click(); openPotUpgrade(fi, pi, b.dataset.pt as any); });
   const pb = document.getElementById('pu-pot');
   if (pb) pb.onclick = () => {
     const r = upgradePot(fi, pi);
@@ -638,6 +693,185 @@ function openPotUpgrade(fi: number, pi: number) {
     if (r.ok) { sfx.unlock(); toast(`Đã thay ${SOILS[k].name}!`, 'ok'); openPotUpgrade(fi, pi); }
     else { sfx.deny(); toast(r.reason === 'level' ? `Cần cấp ${SOILS[k].level}` : 'Không đủ xu hoặc kim cương', 'warn'); }
   });
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-ev]').forEach(b => b.onclick = () => {
+    const id = b.dataset.ev!;
+    if (placeEventPot(fi, pi, id).ok) { sfx.unlock(); toast(`Đã đặt ${EVENT_POT[evBase(id)].name}!`, 'ok'); openPotUpgrade(fi, pi); }
+  });
+  const fg = document.getElementById('ev-forge');
+  if (fg) fg.onclick = () => { sfx.click(); openForge({ kind: 'slot', fi, pi }); };
+  const lo = document.getElementById('ev-lo');
+  if (lo) lo.onclick = () => { sfx.click(); openForge(p.ev ? { kind: 'slot', fi, pi } : null); };
+  const off = document.getElementById('ev-off');
+  if (off) off.onclick = () => { placeEventPot(fi, pi, null); sfx.click(); openPotUpgrade(fi, pi); };
+  const es = document.getElementById('ev-shop');
+  if (es) es.onclick = () => { sfx.click(); openShop('pots'); };
+}
+
+// ================= CỬA HÀNG (hạt · chậu sự kiện · trang trí · dụng cụ) =================
+type ShopTab = 'seeds' | 'pots' | 'decor' | 'tools';
+function shopTabs(on: ShopTab) {
+  const t = (id: ShopTab, ic: string) => `<button class="tab ${on === id ? 'on' : ''}" data-shop="${id}">${img(ic)}</button>`;
+  return `<div class="tabs">${t('seeds', 'ic_seeds')}${t('pots', 'pot_t5')}${t('decor', 'dc_pinwheel_head')}${t('tools', 'ic_net')}</div>`;
+}
+function bindShopTabs() {
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-shop]').forEach(b => b.onclick = () => { sfx.click(); openShop(b.dataset.shop as ShopTab); });
+}
+let potSet = '';
+function openShop(tab: ShopTab = 'seeds') {
+  if (tab === 'seeds') { openSeeds(); return; }
+  let body = '', title = '';
+  if (tab === 'pots') {
+    title = 'Chậu sự kiện';
+    const sets = Object.keys(POT_SETS);
+    if (!sets.includes(potSet)) potSet = sets.find(k => POT_SETS[k].months && inSeason(EVENT_POTS.find(p => p.set === k)!.id)) ?? 'cg';
+    const seg = `<div class="seg">${sets.map(k => { const live = POT_SETS[k].months && inSeason(EVENT_POTS.find(p => p.set === k)!.id);
+      return `<button class="${k === potSet ? 'on' : ''}" data-set="${k}">${POT_SETS[k].name}${live ? ' <i class="live">●</i>' : ''}</button>`; }).join('')}</div>`;
+    const list = EVENT_POTS.filter(p => p.set === potSet);
+    const live = !POT_SETS[potSet].months || inSeason(list[0].id);
+    const note = POT_SETS[potSet].months ? (live ? 'Sự kiện <b>đang diễn ra</b>, giá ưu đãi!' : 'Ngoài mùa sự kiện: chỉ bán bằng kim cương, giá gấp đôi.')
+      : potSet === 'cg' ? `Năm nay là năm <b>${EVENT_POT[currentCg()].name.replace('Chậu ', '')}</b>, chậu này được +1 sao.` : `Tháng này thuộc cung <b>${EVENT_POT[currentZd()].name.replace('Chậu ', '')}</b>, chậu này được +1 sao.`;
+    body = `<div class="inner">${seg}<p class="txt">${note}</p><div class="grid evshop">${list.map(p => {
+      const c = eventPrice(p.id); const g = eventGrade(p.id); const lock = S.level < p.level; const have = S.potInv[p.id] ?? 0;
+      return `<div class="evcard ${lock ? 'lock' : ''} ${g > p.grade ? 'hot' : ''}"><div class="slot wide">${img('pot_' + p.id)}${have ? `<span class="n out">x${have}</span>` : ''}</div>
+        <b>${p.name}</b>${stars(g)}<div class="fxs">${fxHTML(gradeFx(g))}</div>
+        <button class="btn sm ${lock ? 'grey' : 'green'}" data-buy="${p.id}">${lock ? `Cấp ${p.level}` : costHTML(c)}</button></div>`; }).join('')}</div>
+      <div class="cols" style="gap:.4em;align-items:center"><p class="txt" style="font-size:.6em;flex:1">Mua xong, chạm vào một chậu trên tầng mây → <b>Đổi chậu</b> → <b>Chậu sự kiện</b> để đặt.</p>
+      <button class="btn purple sm" id="go-forge">Lò nâng cấp chậu</button></div></div>`;
+  } else if (tab === 'decor') {
+    title = 'Nhà trang trí';
+    body = `<div class="inner"><p class="txt">Treo đồ trang trí ngay dưới mỗi tầng mây (6 chỗ, thẳng hàng với chậu). Mỗi món giúp tầng đó <b>+3% xu</b> khi thu hoạch.</p>
+      <div class="grid evshop">${DECORS.map(d => { const lock = S.level < d.level; const have = S.decorInv[d.id] ?? 0;
+        return `<div class="evcard ${lock ? 'lock' : ''}"><div class="slot wide">${img(d.id === 'dc_pinwheel' ? 'dc_pinwheel_head' : d.id)}${have ? `<span class="n out">x${have}</span>` : ''}</div>
+          <b>${d.name}</b><button class="btn sm ${lock ? 'grey' : 'green'}" data-dbuy="${d.id}">${lock ? `Cấp ${d.level}` : costHTML(d)}</button></div>`; }).join('')}</div>
+      <p class="txt" style="font-size:.6em">Chạm vào chỗ trống <b>+</b> dưới tầng mây để treo đồ đã mua.</p></div>`;
+  } else {
+    title = 'Dụng cụ';
+    body = `<div class="inner"><div class="cols" style="align-items:center;gap:.8em"><div class="bimg sm">${img('ic_net')}</div>
+      <div style="flex:1"><h3 style="margin:0">Vợt bắt côn trùng</h3>
+      <p class="txt" style="text-align:left">Mỗi lần bắt một con côn trùng dùng 1 vợt. Côn trùng làm cây <b>lớn chậm một nửa</b>; bắt được sẽ nhận xu, kinh nghiệm và <b>vật phẩm mở tầng</b>.</p>
+      <p class="txt" style="text-align:left">Đang có: <b>${S.nets}</b> vợt</p>
+      <button class="btn green wide" id="buy-net">Mua ${NET_PACK.n} vợt · ${COIN()}${NET_PACK.coins}</button></div></div>
+      <h4 class="sec">Nguyên liệu lò nâng cấp chậu</h4>
+      <div class="grid fmats">${FORGE_MATS.map(m => `<div class="fm"><div class="slot">${matSVG(m.id)}<span class="n out">x${S.mats[m.id] ?? 0}</span></div><small>${m.name}</small>
+        <button class="btn sm purple" data-fm="${m.id}">${m.gems} ${GEM()}</button></div>`).join('')}</div>
+      <p class="txt" style="font-size:.6em">Thỏi kim loại và đá quý còn rơi khi bắt côn trùng, giao hàng và thu hoạch bằng chậu tốt.</p></div>`;
+  }
+  openModal(panel(title, body, { extra: shopTabs(tab) }), 'shop');
+  bindShopTabs();
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-set]').forEach(b => b.onclick = () => { sfx.click(); potSet = b.dataset.set!; openShop('pots'); });
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-buy]').forEach(b => b.onclick = () => {
+    const id = b.dataset.buy!; const r = buyEventPot(id);
+    void forgeKey;
+    if (r.ok) { sfx.unlock(); coinBurst(b, 4); toast(`Đã mua ${EVENT_POT[id].name}!`, 'ok'); setTimeout(() => openShop('pots'), 300); }
+    else { sfx.deny(); toast(r.reason === 'level' ? `Cần cấp ${EVENT_POT[id].level}` : 'Không đủ xu hoặc kim cương', 'warn'); }
+  });
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-dbuy]').forEach(b => b.onclick = () => {
+    const id = b.dataset.dbuy!; const r = buyDecor(id);
+    if (r.ok) { sfx.unlock(); toast(`Đã mua ${DECOR[id].name}!`, 'ok'); setTimeout(() => openShop('decor'), 250); }
+    else { sfx.deny(); toast(r.reason === 'level' ? `Cần cấp ${DECOR[id].level}` : 'Không đủ xu hoặc kim cương', 'warn'); }
+  });
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-fm]').forEach(b => b.onclick = () => {
+    if (buyForgeMat(b.dataset.fm!).ok) { sfx.coin(); toast(`+1 ${matName(b.dataset.fm!)}`, 'ok'); openShop('tools'); } else { sfx.deny(); toast('Không đủ kim cương', 'warn'); }
+  });
+  const gf = document.getElementById('go-forge'); if (gf) gf.onclick = () => { sfx.click(); openForge(null); };
+  const bn = document.getElementById('buy-net');
+  if (bn) bn.onclick = () => { if (buyNets().ok) { sfx.coin(); toast(`+${NET_PACK.n} vợt`, 'ok'); openShop('tools'); } else { sfx.deny(); toast('Không đủ xu', 'warn'); } };
+}
+
+// ================= LÒ NÂNG CẤP CHẬU SỰ KIỆN =================
+let forgeT: ForgeTarget | null = null; let forgeIng: string[] = []; let forgeLuck = false;
+function openForge(t: ForgeTarget | null | undefined = forgeT) {
+  if (t !== forgeT) { forgeIng = []; forgeLuck = false; }
+  forgeT = t ?? null;
+  const key = forgeT ? forgeKey(forgeT) : null;
+  if (forgeT && !key) forgeT = null;
+  // kho chậu (trừ chính chậu đang nâng & các chậu đã chọn làm nguyên liệu)
+  const avail: Record<string, number> = { ...S.potInv };
+  if (forgeT?.kind === 'inv') avail[forgeT.key] = (avail[forgeT.key] ?? 0) - 1;
+  forgeIng = forgeIng.filter(k => { if ((avail[k] ?? 0) > 0) { avail[k]--; return true; } return false; });
+  const list = Object.entries(avail).filter(([, n]) => n > 0);
+  let inner = '';
+  if (!key) {
+    const placed: { fi: number; pi: number; key: string }[] = [];
+    S.floors.forEach((f, fi) => f.open && f.pots.forEach((p, pi) => { if (p.ev && evPlus(p.ev) < MAX_PLUS) placed.push({ fi, pi, key: p.ev }); }));
+    inner = `<p class="txt">Chọn chiếc chậu sự kiện muốn nâng cấp:</p>
+      <div class="grid evgrid">${placed.map(x => `<button class="slot ev" data-ft="s:${x.fi}:${x.pi}">${evImg(x.key)}<span class="n out">T${x.fi + 1}</span>${evPlus(x.key) ? `<span class="pl out">+${evPlus(x.key)}</span>` : ''}${stars(eventGrade(x.key))}</button>`).join('')}
+      ${list.filter(([k]) => evPlus(k) < MAX_PLUS).map(([k, n]) => `<button class="slot ev" data-ft="i:${k}">${evImg(k)}<span class="n out">x${n}</span>${evPlus(k) ? `<span class="pl out">+${evPlus(k)}</span>` : ''}${stars(eventGrade(k))}</button>`).join('')}</div>
+      ${!placed.length && !list.length ? `<div class="empty">${img('pot_hoa_haiduong')}Chưa có chậu sự kiện nào. Mua ở Cửa hàng nhé!</div>` : ''}`;
+  } else {
+    const lv = evPlus(key); const st = FORGE[lv];
+    if (!st) inner = `<p class="txt">Chậu đã đạt cấp nâng tối đa +${MAX_PLUS}!</p>`;
+    else {
+      const rate = forgeRate(key, forgeIng, forgeLuck);
+      const ingSlots = Array.from({ length: st.pots }, (_, i) => forgeIng[i]
+        ? `<button class="slot ev ing" data-rm="${i}">${evImg(forgeIng[i])}${stars(eventGrade(forgeIng[i]))}<i class="x"></i></button>`
+        : `<div class="slot ing empty-slot">+</div>`).join('');
+      const matBox = (ids: string[]) => ids.map(id => { const need = st.mats[id]; const have = S.mats[id] ?? 0;
+        return `<div class="fmat"><div class="slot">${matSVG(id)}</div><small class="${have >= need ? 'ok' : 'no'}">${have}/${need}</small></div>`; }).join('');
+      const ings = Object.keys(st.mats).filter(k => k.startsWith('ing')), gems = Object.keys(st.mats).filter(k => k.startsWith('gem'));
+      const g0 = eventGrade(key), f0 = gradeFx(g0), f1 = gradeFx(g0 + 1);
+      inner = `<div class="forge">
+        <div class="ings">${ingSlots}</div>
+        <div class="frow">
+          <div class="fside">${matBox(ings)}</div>
+          <div class="fcenter"><div class="ftarget">${evImg(key)}</div><b>${evName(key)} ➜ <span class="plus">+${lv + 1}</span></b>
+            <div class="fxs">⏱ -${pct(f0.speed)}→<b>${pct(f1.speed)}</b> · ${STAR()}+${pct(f0.xp)}→<b>${pct(f1.xp)}</b> · ${COIN()}+${pct(f0.gold)}→<b>${pct(f1.gold)}</b></div></div>
+          <div class="fside">${matBox(gems)}</div>
+        </div>
+        <div class="frate">Tỉ lệ thành công <b>${(rate * 100).toFixed(1)}%</b>
+          <button class="luck ${forgeLuck ? 'on' : ''}" id="f-luck">${matSVG('luck')}<span>+15% · còn ${S.mats.luck ?? 0}</span></button></div>
+        <p class="txt" style="font-size:.58em">Thất bại sẽ mất nguyên liệu, chậu chính vẫn giữ nguyên. Chậu nguyên liệu bậc cao cộng thêm tỉ lệ.</p>
+        <h4 class="sec">Chọn ${st.pots} chậu làm nguyên liệu</h4>
+        <div class="grid evgrid sm">${list.length ? list.map(([k, n]) => `<button class="slot ev" data-add="${k}">${evImg(k)}<span class="n out">x${n}</span>${evPlus(k) ? `<span class="pl out">+${evPlus(k)}</span>` : ''}${stars(eventGrade(k))}</button>`).join('') : '<p class="txt">Kho chưa có chậu sự kiện để làm nguyên liệu.</p>'}</div>
+        <div class="cols" style="gap:.4em"><button class="btn wide" id="f-back">Chọn chậu khác</button>
+        <button class="btn green wide" id="f-go" ${forgeIng.length === st.pots ? '' : 'disabled'}>${COIN()} ${fmt(st.coins)} · Nâng cấp</button></div></div>`;
+    }
+  }
+  openModal(panel('Lò nâng cấp chậu', `<div class="inner">${inner}</div>`), 'forge');
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-ft]').forEach(b => b.onclick = () => {
+    sfx.click(); const v = b.dataset.ft!.split(':');
+    openForge(v[0] === 's' ? { kind: 'slot', fi: +v[1], pi: +v[2] } : { kind: 'inv', key: v.slice(1).join(':') });
+  });
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-add]').forEach(b => b.onclick = () => {
+    const st = key ? FORGE[evPlus(key)] : null; if (!st) return;
+    if (forgeIng.length >= st.pots) { sfx.deny(); toast('Đã đủ chậu nguyên liệu', 'info'); return; }
+    sfx.click(); forgeIng.push(b.dataset.add!); openForge(forgeT);
+  });
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-rm]').forEach(b => b.onclick = () => { sfx.click(); forgeIng.splice(+b.dataset.rm!, 1); openForge(forgeT); });
+  const lk = document.getElementById('f-luck');
+  if (lk) lk.onclick = () => { if (!forgeLuck && !(S.mats.luck > 0)) { sfx.deny(); toast('Hết Cỏ may mắn, mua ở Cửa hàng → Dụng cụ', 'warn'); return; } sfx.click(); forgeLuck = !forgeLuck; openForge(forgeT); };
+  const bk = document.getElementById('f-back'); if (bk) bk.onclick = () => { sfx.click(); openForge(null); };
+  const go = document.getElementById('f-go');
+  if (go && forgeT) go.onclick = () => {
+    const r = forgePot(forgeT!, forgeIng, forgeLuck);
+    if (!r.ok) { sfx.deny(); toast(r.reason === 'mats' ? 'Thiếu thỏi kim loại hoặc đá quý' : r.reason === 'coins' ? 'Không đủ xu' : 'Chưa đủ chậu nguyên liệu', 'warn'); return; }
+    forgeIng = []; forgeLuck = false;
+    if (r.success) {
+      sfx.level(); bridge.scene.confetti(); toast(`Nâng cấp thành công! ${EVENT_POT[evBase(r.key!)].name} +${evPlus(r.key!)}`, 'ok');
+      if (forgeT!.kind === 'inv') forgeT = { kind: 'inv', key: r.key! };
+    } else { sfx.deny(); toast('Nâng cấp thất bại… thử lại với Cỏ may mắn nhé!', 'warn'); $('#card').classList.add('shake'); }
+    setTimeout(() => { $('#card').classList.remove('shake'); openForge(forgeT); }, 450);
+  };
+}
+
+// ================= TREO ĐỒ TRANG TRÍ =================
+function openDecorSlot(fi: number, si: number) {
+  const cur = S.decor[fi]?.[si] ?? null;
+  const owned = Object.entries(S.decorInv).filter(([, n]) => n > 0);
+  const pic = (id: string) => img(id === 'dc_pinwheel' ? 'dc_pinwheel_head' : id);
+  const body = `<div class="inner">
+    ${cur ? `<div class="evcur">${pic(cur)}<div><b>${DECOR[cur].name}</b><small> · đang treo</small></div><button class="btn sm" id="dc-off">Cất đi</button></div>` : ''}
+    <p class="txt">Tầng ${fi + 1} đang có <b>${decorCount(fi)}/6</b> món trang trí · thêm <b>+${decorCount(fi) * 3}% xu</b> khi thu hoạch.</p>
+    ${owned.length ? `<div class="grid evgrid">${owned.map(([id, n]) => `<button class="slot ev" data-dc="${id}">${pic(id)}<span class="n out">x${n}</span></button>`).join('')}</div>`
+      : `<div class="empty">${img('dc_clover4')}Chưa có đồ trang trí nào trong kho.</div>`}
+    <button class="btn blue wide" id="dc-shop">Đến Nhà trang trí</button></div>`;
+  openModal(panel('Trang trí tầng mây', body, { sm: true }), 'decor');
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-dc]').forEach(b => b.onclick = () => {
+    if (placeDecor(fi, si, b.dataset.dc!).ok) { sfx.unlock(); closeModal(); toast(`Đã treo ${DECOR[b.dataset.dc!].name}!`, 'ok'); }
+  });
+  const off = document.getElementById('dc-off');
+  if (off) off.onclick = () => { placeDecor(fi, si, null); sfx.click(); openDecorSlot(fi, si); };
+  $('#dc-shop').onclick = () => { sfx.click(); openShop('decor'); };
 }
 
 // ================= NHÀ SẢN XUẤT =================

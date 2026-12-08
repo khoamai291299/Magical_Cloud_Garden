@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import * as A from './art';
 import * as B from './art_hi';
-import { CROPS } from './config';
+import { BUGS, CROPS, DECORS, EVENT_POTS, FORGE_MATS, POT_TIERS } from './config';
 
 // Hình vẽ tay (tạo bằng AI, đã tách nền) nằm trong /assets dạng WebP.
 // Mỗi hình có "khung thiết kế" [rộng, cao]: hình được thu cho vừa khung đó để giữ nguyên bố cục game.
@@ -11,15 +11,23 @@ const BOX: Record<string, [number, number]> = {
   coin: [64, 64], gem: [64, 64], star: [64, 64], lock: [80, 80],
   decor_lantern: [72, 118], decor_star: [80, 118], decor_moon: [86, 118], decor_bell: [72, 118],
   mat_plank: [96, 96], mat_paint: [96, 96], mat_nail: [96, 96],
+  mat_feather: [96, 96], mat_dew: [96, 96], mat_shard: [96, 96], mat_star: [96, 96],
+  ic_net: [110, 110], ic_jar: [96, 96],
 };
-for (let t = 0; t < 5; t++) for (let k = 0; k < 4; k++) BOX[`pot${t}_s${k}`] = [112, 104];
+// chậu dáng bát rộng & thấp
+for (let t = 0; t < POT_TIERS.length; t++) BOX[`pot_t${t}`] = [140, 118];
+for (const e of EVENT_POTS) BOX[`pot_${e.id}`] = [140, 118];
+for (const b of BUGS) BOX[`bug_${b.id}`] = [62, 62];
+for (const m of FORGE_MATS) BOX[`mat_${m.id}`] = [96, 96];
 for (const g of ['silk', 'honey', 'cloth', 'cake']) BOX[`item_${g}`] = [96, 96];
 for (const c of CROPS) {
   BOX[`ripe_${c.id}`] = [178, 205];
   BOX[`young_${c.id}`] = [150, 150];
   BOX[`item_${c.id}`] = [96, 96];
 }
-export const IMG_KEYS = [...Object.keys(BOX), 'floor', 'trunk', 'branch', 'sky', 'b_silk', 'b_bee', 'b_loom', 'b_oven', 'helper0', 'helper1', 'helper2', 'helper3', 'helper4'];
+export const IMG_KEYS = [...Object.keys(BOX), 'floor', 'trunk', 'branch', 'sky', 'b_silk', 'b_bee', 'b_loom', 'b_oven', 'helper0', 'helper1', 'helper2', 'helper3', 'helper4',
+  'ground', 'g_shop', 'g_barn', 'g_deco', 'g_post', 'npc_may', 'npc_gau', 'ic_cart', 'ic_crate', 'dc_pinwheel_head', 'dc_pinwheel_stick',
+  ...DECORS.map(d => d.id).filter(id => id !== 'dc_pinwheel' && !(id in BOX))];
 
 export function queueImages(scene: Phaser.Scene) {
   scene.load.setPath('assets/');
@@ -59,6 +67,31 @@ export async function buildTextures(scene: Phaser.Scene) {
     if (scene.textures.exists(key)) return;
     scene.textures.addCanvas(key, await svgToCanvas(svg, w, h));
   }));
+  // lớp đất đặc biệt trong miệng chậu (phù sa / mùn / đất thần) và dấu "+" cho chỗ trống
+  const SOILC = [['#a0562e', '#6a3418'], ['#4a3424', '#22160e'], ['#7a4ad0', '#2a1460']];
+  SOILC.forEach(([c0, c1], i) => {
+    const k = `soilcap${i + 1}`; if (scene.textures.exists(k)) return;
+    const cv = document.createElement('canvas'); cv.width = 120; cv.height = 44;
+    const g = cv.getContext('2d')!;
+    const rg = g.createRadialGradient(60, 18, 4, 60, 22, 62);
+    rg.addColorStop(0, c0); rg.addColorStop(1, c1);
+    g.fillStyle = rg; g.beginPath(); g.ellipse(60, 22, 58, 20, 0, 0, Math.PI * 2); g.fill();
+    for (let j = 0; j < 40; j++) {
+      const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random());
+      g.fillStyle = i === 2 ? `rgba(255,230,140,${0.5 + Math.random() * 0.5})` : `rgba(255,255,255,${0.08 + Math.random() * 0.12})`;
+      g.beginPath(); g.arc(60 + Math.cos(a) * r * 50, 22 + Math.sin(a) * r * 16, i === 2 ? 1.6 : 2, 0, Math.PI * 2); g.fill();
+    }
+    scene.textures.addCanvas(k, cv);
+  });
+  if (!scene.textures.exists('plus')) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 72;
+    const g = cv.getContext('2d')!;
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 4; g.setLineDash([8, 6]);
+    g.beginPath(); g.arc(36, 36, 31, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.setLineDash([]); g.fillStyle = '#5aa04a';
+    g.fillRect(33, 20, 6, 32); g.fillRect(20, 33, 32, 6);
+    scene.textures.addCanvas('plus', cv);
+  }
   if (!scene.textures.exists('sun')) {
     const sun = document.createElement('canvas');
     sun.width = sun.height = 256;
