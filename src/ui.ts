@@ -1,0 +1,578 @@
+import Phaser from 'phaser';
+import { ACHS, CROP, CROPS, FLOORS, GAME_NAME, MAT_LIST, VERSION, W, speedUpCost, storageUpgradeCost, xpToNext } from './config';
+import {
+  S, achClaimable, achState, canDeliver, canUnlockFloor, cap, claimAch, claimMail, dailyLogin, deliver, invCount, on, progress,
+  remaining, resetGame, ripeCount, save, sell, sendMail, setTut, skipOrder, speedUp, tickOrders, unlockFloor, upgradeStorage,
+  type Reward,
+} from './state';
+import { bridge } from './bridge';
+import { ICONS } from './art_ui';
+import { sfx } from './sound';
+
+let game: Phaser.Game;
+const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
+
+// Hình vẽ tay trong /assets (WebP)
+const img = (n: string, cls = '') => `<img src="assets/${n}.webp" alt="" draggable="false" class="${cls}">`;
+const itemSVG = (id: string) => img('item_' + id);
+const matSVG = (id: string) => img('mat_' + id);
+const ICON_FILE: Record<string, string> = { trophy: 'ic_trophy', mail: 'ic_mail', gift: 'ic_gift', truck: 'ic_cart', grid: 'ic_crate', friends: 'ic_friends', shop: 'ic_shop', seeds: 'ic_seeds', gear: 'ic_gear', crate: 'ic_crate', lock: 'lock' };
+const icon = (id: string) => id === 'up' || id === 'hand' ? (id === 'hand' ? img('hand') : wrapSvg('up', ICONS.up)) : img(ICON_FILE[id] ?? id);
+const cache: Record<string, string> = {};
+function wrapSvg(key: string, make: () => string) {
+  const uri = cache[key] ??= 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(make());
+  return `<img src="${uri}" alt="">`;
+}
+const MAY = () => img('npc_may', 'fimg');
+const GAU = () => img('npc_gau', 'fimg');
+const COIN = () => img('coin');
+const GEM = () => img('gem');
+const STAR = () => img('star');
+
+function fmtTime(sec: number): string {
+  sec = Math.ceil(sec);
+  if (sec < 60) return `${sec} giây`;
+  const m = Math.floor(sec / 60), s = sec % 60;
+  if (m < 60) return s ? `${m} phút ${s} giây` : `${m} phút`;
+  const h = Math.floor(m / 60), mm = m % 60;
+  return mm ? `${h} giờ ${mm} phút` : `${h} giờ`;
+}
+const clock = (sec: number) => { sec = Math.max(0, Math.ceil(sec)); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; };
+const fmtShort = (sec: number) => sec < 60 ? `${sec}s` : sec < 3600 ? `${Math.round(sec / 60)} phút` : `${+(sec / 3600).toFixed(1)} giờ`;
+const fmt = (n: number) => n.toLocaleString('vi-VN');
+const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+
+function rewardHTML(r: Reward) {
+  const parts: string[] = [];
+  if (r.coins) parts.push(`<span>${COIN()}${fmt(r.coins)}</span>`);
+  if (r.gems) parts.push(`<span>${GEM()}${r.gems}</span>`);
+  if (r.xp) parts.push(`<span>${STAR()}${r.xp}</span>`);
+  if (r.mats) for (const [k, v] of Object.entries(r.mats)) parts.push(`<span>${matSVG(k)}${v}</span>`);
+  return `<div class="rws">${parts.join('')}</div>`;
+}
+
+// ================================================================
+export function initUI(g: Phaser.Game) {
+  game = g;
+  const ui = $('#ui');
+  ui.innerHTML = `
+    <div class="hud-tl">
+      <div class="lvl" id="lvl"><div class="lv-badge">${STAR()}<span id="lv">1</span></div>
+        <div class="xp"><div class="xp-fill" id="xpfill"></div><span id="xptext"></span></div></div>
+      <div class="pill" id="coins">${COIN()}<b>0</b></div>
+      <div class="pill" id="gems">${GEM()}<b>0</b></div>
+    </div>
+    <div class="col col-l">
+      <button class="hb" id="b-ach"><div class="ic">${icon('trophy')}</div><span class="lb out">Thành tích</span><i class="badge" id="bd-ach"></i></button>
+      <button class="hb" id="b-mail"><div class="ic">${icon('mail')}</div><span class="lb out">Hộp thư</span><i class="badge" id="bd-mail"></i></button>
+      <button class="hb" id="b-seeds"><div class="ic">${icon('seeds')}</div><span class="lb out">Hạt giống</span></button>
+    </div>
+    <div class="col col-lb">
+      <button class="hb" id="b-set"><div class="ic">${icon('gear')}</div><span class="lb out">Cài đặt</span></button>
+      <button class="hb" id="b-friends"><div class="ic">${icon('friends')}</div><span class="lb out">Bạn bè</span></button>
+    </div>
+    <div class="col col-r">
+      <button class="hb" id="b-kho"><div class="ic">${icon('grid')}</div><span class="lb out">Kho</span><i class="badge" id="bd-kho"></i></button>
+    </div>
+    <div class="col col-rm">
+      <button class="hb npc-btn" id="b-orders"><div class="ic">${GAU()}</div><span class="lb out">Giao hàng</span><span class="timer" id="t-orders"></span><i class="badge" id="bd-orders"></i></button>
+      <button class="hb npc-btn" id="b-guide"><div class="ic">${MAY()}</div><span class="lb out">Bé Mây</span></button>
+    </div>
+    <div class="col col-rb">
+      <button class="hb big" id="b-shop"><div class="ic">${icon('shop')}</div><span class="lb out">Cửa hàng</span></button>
+    </div>
+    <div class="nav">
+      <button class="navb" id="b-up">${icon('up')}<span class="out">LÊN</span></button>
+      <button class="navb dn" id="b-down">${icon('up')}<span class="out">XUỐNG</span></button>
+    </div>
+    <div class="toolbar" id="toolbar"><div class="tb-icon" id="tb-icon"></div>
+      <div class="tb-text"><b id="tb-name"></b><small id="tb-sub"></small></div><button class="xbtn" id="tb-x" style="position:relative;top:0;right:0;width:1.6em;height:1.6em"></button></div>
+    <div class="guide" id="guide"><div class="face">${img('npc_may')}</div><div class="bub"><span class="who">Bé Mây</span><span id="g-txt"></span>
+      <div class="acts"><button class="skip" id="g-skip">Bỏ qua hướng dẫn</button><button class="btn sm green next" id="g-next">Tiếp</button></div></div></div>
+    <div class="ring" id="ring"></div>
+    <div class="hand" id="hand">${icon('hand')}</div>
+    <div class="modal" id="modal"><div id="card"></div></div>
+    <div class="toasts" id="toasts"></div>
+    <div class="tip" id="tip"></div>
+    <div class="fly-layer" id="fly"></div>`;
+
+  const click = (id: string, fn: () => void) => { $(id).onclick = () => { sfx.click(); fn(); }; };
+  click('#b-seeds', () => openSeeds());
+  click('#b-shop', () => openSeeds());
+  click('#b-kho', () => openKho('crops'));
+  click('#b-set', openSettings);
+  click('#b-friends', () => toast('Bạn bè sẽ có ở bản tới: thăm vườn, giúp bắt sâu, tặng quà!', 'info'));
+  click('#b-orders', openOrders);
+  click('#b-mail', openMail);
+  click('#b-ach', openAch);
+  click('#b-guide', () => { if (S.tut >= TUT.length) { setTut(0); } showGuide(true); });
+  click('#b-up', () => bridge.scene.floorNav(1));
+  click('#b-down', () => bridge.scene.floorNav(-1));
+  click('#tb-x', () => setTool(null));
+  $('#g-next').onclick = () => { sfx.click(); nextTut(true); };
+  $('#g-skip').onclick = () => { sfx.click(); setTut(99); showGuide(false); toast('Đã tắt hướng dẫn. Bấm Bé Mây để xem lại.', 'info'); };
+  $('#modal').addEventListener('pointerdown', (e) => { if (e.target === $('#modal') && !modalLocked) closeModal(); });
+
+  bridge.ui = { openSeeds, potTip, hideTip, unlockDialog, toast, anchor, setTool, bump, hintDone: () => {} };
+
+  on('change', renderHud);
+  on('levelup', levelUp);
+  on('full', storageFull);
+  on('tut', (ev: string) => onTutEvent(ev));
+
+  dailyLogin();
+  tickOrders();
+  renderHud();
+  setInterval(() => { tickOrders(); renderHud(); refreshOpen(); }, 1000);
+  setInterval(placeGuide, 250);
+
+  const away = Date.now() - S.lastSeen;
+  const r = ripeCount();
+  if (away > 60_000 && r > 0) setTimeout(() => toast(`Chào mừng trở lại! ${r} cây đã chín`, 'ok'), 700);
+  setTimeout(() => showGuide(S.tut < TUT.length), 900);
+}
+
+// ================= HUD =================
+let lastCoins = -1, lastGems = -1;
+function renderHud() {
+  $('#lv').textContent = String(S.level);
+  const need = xpToNext(S.level);
+  $('#xpfill').style.width = `${Math.min(100, (S.xp / need) * 100)}%`;
+  $('#xptext').textContent = `${S.xp}/${need}`;
+  $('#coins b').textContent = fmt(S.coins);
+  $('#gems b').textContent = fmt(S.gems);
+  if (lastCoins >= 0 && S.coins < lastCoins) flash('#coins', 'down');
+  if (lastGems >= 0 && S.gems < lastGems) flash('#gems', 'down');
+  lastCoins = S.coins; lastGems = S.gems;
+  const full = invCount() >= cap();
+  $('#bd-kho').textContent = full ? '!' : '';
+  $('#bd-mail').textContent = S.mail.length ? String(S.mail.length) : '';
+  const ac = achClaimable();
+  $('#bd-ach').textContent = ac ? String(ac) : '';
+  const ready = S.orders.filter(o => o.order && canDeliver(o.order)).length;
+  $('#bd-orders').textContent = ready ? String(ready) : '';
+  $('#b-orders .ic').classList.toggle('wiggle', ready > 0);
+  const waiting = S.orders.filter(o => !o.order).map(o => (o.readyAt - Date.now()) / 1000).filter(x => x > 0);
+  $('#t-orders').textContent = S.orders.every(o => !o.order) && waiting.length ? clock(Math.min(...waiting)) : '';
+}
+function flash(sel: string, cls: string) { const el = $(sel); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function bump(name: 'kho' | 'coins' | 'xp' | 'gems') { flash(name === 'kho' ? '#b-kho' : name === 'xp' ? '#lvl' : `#${name}`, 'bump'); }
+
+function anchor(name: 'kho' | 'coins' | 'xp' | 'gems') {
+  const sel = name === 'kho' ? '#b-kho .ic' : name === 'xp' ? '.lv-badge' : `#${name} img`;
+  const r = $(sel).getBoundingClientRect();
+  return domToGame(r.left + r.width / 2, r.top + r.height / 2);
+}
+function domToGame(x: number, y: number) {
+  const c = game.canvas.getBoundingClientRect();
+  return { x: (x - c.left) / c.width * W, y: (y - c.top) / c.height * game.scale.height };
+}
+function gameToDom(x: number, y: number) {
+  const c = game.canvas.getBoundingClientRect();
+  const s = $('#stage').getBoundingClientRect();
+  return { x: c.left - s.left + x / W * c.width, y: c.top - s.top + y / game.scale.height * c.height };
+}
+
+// ================= công cụ gieo =================
+function setTool(crop: string | null) {
+  bridge.tool = crop;
+  const tb = $('#toolbar');
+  if (!crop) { tb.classList.remove('show'); return; }
+  const c = CROP[crop];
+  $('#tb-icon').innerHTML = itemSVG(crop);
+  $('#tb-name').textContent = `Đang gieo: ${c.name}`;
+  $('#tb-sub').textContent = `${c.seed} xu/chậu · vuốt qua chậu trống`;
+  tb.classList.add('show');
+}
+
+// ================= khung bảng =================
+let modalLocked = false;
+let openKind = '';
+function panel(title: string, body: string, opts: { sm?: boolean; ribbon?: string; extra?: string } = {}) {
+  return `<div class="panel ${opts.sm ? 'sm' : ''}"><div class="ribbon ${opts.ribbon ?? ''} out">${title}</div><button class="xbtn" data-close></button>${body}${opts.extra ?? ''}</div>`;
+}
+function openModal(html: string, kind: string) {
+  hideTip();
+  openKind = kind;
+  $('#card').innerHTML = html;
+  $('#card').querySelectorAll<HTMLElement>('[data-close]').forEach(b => b.onclick = () => { sfx.click(); closeModal(); });
+  $('#modal').classList.add('open');
+  emitOpen(kind);
+}
+function closeModal() { $('#modal').classList.remove('open'); openKind = ''; modalLocked = false; placeGuide(); }
+function refreshOpen() {
+  if (openKind === 'orders') renderOrdersTimers();
+}
+
+// ================= cửa hàng hạt giống =================
+let seedTarget: { fi: number; pi: number } | undefined;
+function openSeeds(target?: { fi: number; pi: number }) {
+  seedTarget = target;
+  const body = `<div class="inner dark"><div class="grid seed-grid">${CROPS.map(c => {
+    const locked = c.unlock > S.level;
+    const poor = !locked && S.coins < c.seed;
+    return `<button class="slot ${locked ? 'lock' : ''} ${bridge.tool === c.id ? 'sel' : ''}" data-id="${c.id}">
+      <span class="seed-meta out">⏱ ${fmtShort(c.grow)}</span>${itemSVG(c.id)}
+      <span class="price" style="${poor ? 'color:#c42a2a' : ''}">${COIN()}${c.seed}</span>
+      ${locked ? `<div class="lk">${icon('lock')}<span class="out">Cấp ${c.unlock}</span></div>` : ''}</button>`;
+  }).join('')}</div></div>
+  <p class="txt" style="color:#fff3c8">${target ? 'Chọn hạt để gieo vào chậu này' : 'Chọn hạt rồi chạm hoặc vuốt qua các chậu trống'}</p>`;
+  openModal(panel('Cửa hàng hạt giống', body), 'seeds');
+  $('#card').querySelectorAll<HTMLButtonElement>('.slot[data-id]').forEach(b => {
+    b.onclick = () => {
+      const c = CROP[b.dataset.id!];
+      if (c.unlock > S.level) { sfx.deny(); toast(`Đạt cấp ${c.unlock} để mở ${c.name}`, 'info'); return; }
+      if (S.coins < c.seed) { sfx.deny(); toast('Không đủ xu, hãy bán nông sản hoặc giao đơn hàng', 'warn'); return; }
+      sfx.click(); setTool(c.id); closeModal();
+      if (seedTarget) { bridge.scene.plantAt(seedTarget.fi, seedTarget.pi); seedTarget = undefined; }
+    };
+  });
+}
+
+// ================= kho =================
+let khoTab: 'crops' | 'mats' = 'crops';
+let selId = ''; let selN = 1;
+function openKho(tab: 'crops' | 'mats' = khoTab) {
+  khoTab = tab;
+  const n = invCount(), c = cap();
+  const capBar = `<div class="cap"><div class="capbar ${n >= c ? 'full' : ''}"><i style="width:${Math.min(100, n / c * 100)}%"></i><span>Sức chứa ${n}/${c}</span></div>
+    <button class="btn sm green" id="k-up">Nâng cấp</button></div>`;
+  let body = '';
+  if (khoTab === 'crops') {
+    const ids = CROPS.map(x => x.id).filter(id => (S.inv[id] ?? 0) > 0);
+    if (!ids.includes(selId)) { selId = ids[0] ?? ''; selN = 1; }
+    selN = Math.max(1, Math.min(selN, S.inv[selId] ?? 1));
+    const grid = ids.length
+      ? `<div class="grid">${ids.map(id => `<button class="slot ${id === selId ? 'sel' : ''}" data-id="${id}">${itemSVG(id)}<span class="n out">x${S.inv[id]}</span></button>`).join('')}</div>`
+      : `<div class="empty" style="color:#f2d2a0">${icon('crate')}Kho trống. Thu hoạch cây chín để có nông sản nhé!</div>`;
+    const det = selId ? `<div class="detail">
+        <div class="big">${itemSVG(selId)}</div><h3>${CROP[selId].name}</h3>
+        <span class="lab">Số lượng</span>
+        <div class="stepper"><button id="s-m">−</button><b id="s-n">${selN}</b><button id="s-p">+</button><button id="s-max" style="width:auto;padding:0 .4em;font-size:.7em">Tối đa</button></div>
+        <span class="lab">Giá bán</span>
+        <div class="pricebox">${COIN()}<span id="s-price">${fmt(selN * CROP[selId].sell)}</span></div>
+        <button class="btn green" id="s-sell" style="margin-top:.3em">Bán cho Bác Gấu</button></div>`
+      : `<div class="detail"><p class="txt">Chọn một món trong kho để bán.</p></div>`;
+    body = `${capBar}<div class="cols"><div class="inner dark" style="flex:1">${grid}</div><div class="inner" style="flex:none">${det}</div></div>`;
+  } else {
+    const cost = storageUpgradeCost(S.capLv);
+    body = `${capBar}<div class="inner"><p class="txt">Gom đủ vật liệu để nâng sức chứa kho lên <b>${cap() + 25}</b>. Vật liệu rơi ngẫu nhiên khi thu hoạch và giao đơn hàng.</p>
+      <div class="matreq">${MAT_LIST.map(m => { const have = S.mats[m.id] ?? 0; return `<div><div class="slot">${matSVG(m.id)}</div>
+        <small class="${have >= cost.mats ? 'ok' : 'no'}">${have}/${cost.mats}</small><small>${m.name}</small></div>`; }).join('')}</div>
+      <div class="cols" style="gap:.4em"><button class="btn green wide" id="u-mat" ${MAT_LIST.every(m => (S.mats[m.id] ?? 0) >= cost.mats) ? '' : 'disabled'}>Nâng cấp bằng vật liệu</button>
+      <button class="btn purple wide" id="u-gem">Nâng cấp ngay · ${cost.gems} ${GEM()}</button></div></div>`;
+  }
+  const tabs = `<div class="tabs"><button class="tab ${khoTab === 'crops' ? 'on' : ''}" id="t-crops">${icon('crate')}</button>
+    <button class="tab ${khoTab === 'mats' ? 'on' : ''}" id="t-mats">${matSVG('plank')}</button></div>`;
+  openModal(panel('Kho nông sản', body, { extra: tabs + `<div class="npc-peek">${img('npc_gau')}</div>` }), 'kho');
+  $('#t-crops').onclick = () => { sfx.click(); openKho('crops'); };
+  $('#t-mats').onclick = () => { sfx.click(); openKho('mats'); };
+  $('#k-up').onclick = () => { sfx.click(); openKho('mats'); };
+  $('#card').querySelectorAll<HTMLButtonElement>('.slot[data-id]').forEach(b => b.onclick = () => { sfx.click(); selId = b.dataset.id!; selN = 1; openKho('crops'); });
+  if (khoTab === 'crops' && selId) {
+    const upd = () => { $('#s-n').textContent = String(selN); $('#s-price').textContent = fmt(selN * CROP[selId].sell); };
+    $('#s-m').onclick = () => { sfx.click(); selN = Math.max(1, selN - 1); upd(); };
+    $('#s-p').onclick = () => { sfx.click(); selN = Math.min(S.inv[selId], selN + 1); upd(); };
+    $('#s-max').onclick = () => { sfx.click(); selN = S.inv[selId]; upd(); };
+    $('#s-sell').onclick = () => { sfx.click(); confirmSell(selId, selN); };
+  }
+  const um = document.getElementById('u-mat'), ug = document.getElementById('u-gem');
+  if (um) um.onclick = () => { const r = upgradeStorage(false); if (r.ok) { sfx.unlock(); toast(`Kho đã nâng cấp! Sức chứa ${cap()}`, 'ok'); openKho('mats'); } };
+  if (ug) ug.onclick = () => { const r = upgradeStorage(true); if (r.ok) { sfx.unlock(); toast(`Kho đã nâng cấp! Sức chứa ${cap()}`, 'ok'); openKho('mats'); } else { sfx.deny(); toast('Không đủ kim cương', 'warn'); } };
+}
+
+function npcDialog(face: string, title: string, inner: string) {
+  return `<div class="npcdlg"><div class="face">${face}</div><button class="xbtn" data-close></button><h3 class="out">${title}</h3><div class="box">${inner}</div></div>`;
+}
+function confirmSell(id: string, n: number) {
+  const gain = n * CROP[id].sell;
+  openModal(npcDialog(GAU(), 'Bác Gấu thu mua', `<p>Bán rồi đừng tiếc nha cháu!</p>
+    <div class="slot" style="width:3.6em">${itemSVG(id)}<span class="n out">x${n}</span></div>
+    <div class="pricebox">${COIN()}${fmt(gain)}</div><button class="btn" id="c-ok">Đồng ý</button>`), 'confirm');
+  $('#c-ok').onclick = () => {
+    const btn = $('#c-ok');
+    const g = sell(id, n);
+    if (g) { coinBurst(btn, Math.min(10, 3 + Math.floor(n / 2))); sfx.coin(); toast(`+${fmt(g)} xu`, 'ok'); }
+    setTimeout(() => openKho('crops'), 350);
+  };
+}
+function storageFull() {
+  sfx.deny();
+  openModal(npcDialog(GAU(), 'Kho đầy rồi!', `<p>Kho chứa không nổi nữa. Cháu bán bớt nông sản, giao đơn hàng hoặc nâng cấp kho nhé. Vật liệu nâng cấp rơi khi thu hoạch và giao đơn.</p>
+    <div style="display:flex;gap:.4em"><button class="btn" id="f-sell">Mở kho</button><button class="btn green" id="f-up">Nâng cấp</button></div>`), 'full');
+  $('#f-sell').onclick = () => { sfx.click(); openKho('crops'); };
+  $('#f-up').onclick = () => { sfx.click(); openKho('mats'); };
+}
+
+function coinBurst(fromEl: HTMLElement, n: number, svgHTML = COIN(), to = '#coins img') {
+  const layer = $('#fly');
+  const st = $('#stage').getBoundingClientRect();
+  const a = fromEl.getBoundingClientRect();
+  const b = $(to).getBoundingClientRect();
+  const sx = a.left + a.width / 2 - st.left, sy = a.top + a.height / 2 - st.top;
+  const tx = b.left + b.width / 2 - st.left, ty = b.top + b.height / 2 - st.top;
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement('div');
+    el.className = 'fly-coin'; el.innerHTML = svgHTML;
+    layer.appendChild(el);
+    const mx = (sx + tx) / 2 + (Math.random() - 0.5) * 200, my = Math.min(sy, ty) - 40 - Math.random() * 120;
+    const anim = el.animate([
+      { transform: `translate(${sx}px, ${sy}px) scale(.3)`, opacity: 0 },
+      { transform: `translate(${sx + (Math.random() - .5) * 80}px, ${sy - 40}px) scale(1.1)`, opacity: 1, offset: 0.2 },
+      { transform: `translate(${mx}px, ${my}px) scale(1)`, opacity: 1, offset: 0.55 },
+      { transform: `translate(${tx}px, ${ty}px) scale(.6)`, opacity: 1 },
+    ], { duration: 800 + i * 45, delay: i * 40, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' });
+    anim.onfinish = () => { el.remove(); flash(to.split(' ')[0], 'bump'); };
+  }
+}
+
+// ================= giao hàng =================
+function openOrders() {
+  tickOrders();
+  const cards = S.orders.map((o, i) => {
+    if (!o.order) return `<div class="ocard wait">${icon('truck')}<span style="font-size:.7em;font-weight:700">Đơn mới sau</span><b data-wait="${i}">${clock((o.readyAt - Date.now()) / 1000)}</b></div>`;
+    const ok = canDeliver(o.order);
+    return `<div class="ocard">
+      <div class="need">${o.order.items.map(it => { const have = S.inv[it.crop] ?? 0; return `<div class="slot">${itemSVG(it.crop)}<span class="n out ${have >= it.n ? 'ok' : 'no'}">${Math.min(have, it.n)}/${it.n}</span></div>`; }).join('')}</div>
+      ${rewardHTML(o.order.reward).replace('class="rws"', 'class="rw"')}
+      <button class="btn ${ok ? 'green' : 'grey'}" data-deliver="${i}">Giao hàng</button>
+      <button class="sk" data-skip="${i}">Đổi đơn khác</button></div>`;
+  }).join('');
+  const body = `<div class="inner"><div class="speech"><div class="face">${GAU()}</div><div class="bub">Bác cần mấy món này gấp! Giao đủ thì bác trả <b>xu, kinh nghiệm</b> và đôi khi cả <b>vật liệu</b> nữa.</div></div>
+    <div class="orders">${cards}</div>
+    </div>`;
+  openModal(panel('Giao hàng', body), 'orders');
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-deliver]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.deliver!;
+    const rw = S.orders[i].order?.reward;
+    const r = deliver(i);
+    if (r.ok) {
+      sfx.coin(); sfx.level();
+      coinBurst(b, 8);
+      if (rw?.xp) setTimeout(() => toast(`+${rw.coins} xu · +${rw.xp} kinh nghiệm`, 'ok'), 200);
+      setTimeout(openOrders, 500);
+    } else { sfx.deny(); toast('Chưa đủ nông sản, hãy trồng thêm nhé!', 'warn'); }
+  });
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-skip]').forEach(b => b.onclick = () => { sfx.click(); skipOrder(+b.dataset.skip!); openOrders(); });
+}
+function renderOrdersTimers() {
+  let needRefresh = false;
+  $('#card').querySelectorAll<HTMLElement>('[data-wait]').forEach(el => {
+    const s = S.orders[+el.dataset.wait!];
+    if (s.order) needRefresh = true;
+    else el.textContent = clock((s.readyAt - Date.now()) / 1000);
+  });
+  if (needRefresh) openOrders();
+}
+
+// ================= hộp thư =================
+function openMail() {
+  const rows = S.mail.length ? S.mail.map(m => `<div class="row">
+      <div class="face ${m.from === 'sys' ? 'ic' : ''}">${m.from === 'may' ? MAY() : m.from === 'gau' ? GAU() : icon('gift')}</div>
+      <div class="tx"><b>${esc(m.title)}</b><small>${esc(m.body)}</small>${rewardHTML(m.reward)}</div>
+      <button class="btn green sm" data-mail="${m.id}">Nhận</button></div>`).join('')
+    : `<div class="empty">${icon('mail')}Hộp thư trống. Quà đăng nhập mỗi ngày sẽ gửi về đây!</div>`;
+  const body = `<div class="inner"><div class="list">${rows}</div></div>${S.mail.length > 1 ? `<button class="btn green wide" id="m-all">Nhận tất cả</button>` : ''}`;
+  openModal(panel('Hộp thư', body, { sm: false }), 'mail');
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-mail]').forEach(b => b.onclick = () => {
+    const r = claimMail(+b.dataset.mail!);
+    if (r) { sfx.coin(); if (r.coins) coinBurst(b, 6); if (r.gems) coinBurst(b, 3, GEM(), '#gems img'); }
+    setTimeout(openMail, 300);
+  });
+  const all = document.getElementById('m-all');
+  if (all) all.onclick = () => {
+    let c = 0; [...S.mail].forEach(m => { claimMail(m.id); c++; });
+    sfx.coin(); coinBurst(all, 10); toast(`Đã nhận ${c} thư`, 'ok'); setTimeout(openMail, 300);
+  };
+}
+
+// ================= thành tích =================
+function openAch() {
+  const rows = ACHS.map(a => {
+    const st = achState(a.id);
+    const pct = st.done ? 100 : Math.min(100, st.val / st.target * 100);
+    const stars = a.tiers.map((_, i) => `<span class="${i < st.tier ? '' : 'off'}">${STAR()}</span>`).join('');
+    return `<div class="row"><div class="face ic">${icon('trophy')}</div>
+      <div class="tx"><div style="display:flex;align-items:center;gap:.3em"><b>${a.name}</b><span class="stars">${stars}</span></div>
+        <small>${a.desc}${st.done ? ' · đã hoàn thành' : ''}</small>
+        <div class="pbar"><i style="width:${pct}%"></i><span>${st.done ? 'Xong' : `${fmt(Math.min(st.val, st.target))}/${fmt(st.target)}`}</span></div></div>
+      ${st.done ? '' : `<div style="display:flex;flex-direction:column;align-items:center;gap:.15em">${rewardHTML(a.reward[st.tier])}
+        <button class="btn sm ${st.claimable ? 'green' : 'grey'}" data-ach="${a.id}">Nhận</button></div>`}</div>`;
+  }).join('');
+  const total = ACHS.reduce((x, a) => x + a.tiers.length, 0);
+  const got = ACHS.reduce((x, a) => x + (S.ach[a.id] ?? 0), 0);
+  const body = `<div class="inner"><div class="pbar" style="height:1.2em;margin-bottom:.5em"><i style="width:${got / total * 100}%"></i><span>Tổng tiến độ ${got}/${total}</span></div><div class="list">${rows}</div></div>`;
+  openModal(panel('Thành tích', body), 'ach');
+  $('#card').querySelectorAll<HTMLButtonElement>('[data-ach]').forEach(b => b.onclick = () => {
+    const r = claimAch(b.dataset.ach!);
+    if (r) { sfx.level(); coinBurst(b, 6); toast('Nhận thưởng thành tích!', 'ok'); setTimeout(openAch, 350); }
+    else { sfx.deny(); toast('Chưa đạt mốc này', 'info'); }
+  });
+}
+
+// ================= cài đặt =================
+function openSettings() {
+  const body = `<div class="inner">
+    <label class="row-toggle"><span>Âm thanh</span><input type="checkbox" id="snd" ${S.sound ? 'checked' : ''}/><i></i></label>
+    <div class="about"><b>${GAME_NAME}</b><small>Phiên bản ${VERSION}</small><small>Tiến độ được lưu tự động trên thiết bị này.</small></div>
+    <button class="btn red wide" id="reset">Chơi lại từ đầu</button></div>`;
+  openModal(panel('Cài đặt', body, { sm: true }), 'settings');
+  ($('#snd') as HTMLInputElement).onchange = (e) => { S.sound = (e.target as HTMLInputElement).checked; save(); if (S.sound) sfx.click(); };
+  $('#reset').onclick = () => {
+    openModal(panel('Chơi lại từ đầu?', `<div class="inner"><p class="txt">Toàn bộ cây, nông sản, xu và cấp độ sẽ bị xóa. Không thể hoàn tác.</p>
+      <div class="cols" style="gap:.4em"><button class="btn wide" id="no">Thôi</button><button class="btn red wide" id="yes">Xóa và chơi lại</button></div></div>`, { sm: true }), 'confirm');
+    $('#no').onclick = openSettings;
+    $('#yes').onclick = () => { resetGame(); location.reload(); };
+  };
+}
+
+// ================= mở tầng =================
+function unlockDialog(fi: number) {
+  const d = FLOORS[fi];
+  const r = canUnlockFloor(fi);
+  const prevOk = fi === 0 || S.floors[fi - 1].open;
+  const body = `<div class="inner"><p class="txt">Thêm 6 chậu mới trên một tầng mây cao hơn.</p>
+    <ul class="req">${!prevOk ? `<li class="no">Mở Tầng ${fi} trước</li>` : ''}
+      <li class="${S.level >= d.level ? 'ok' : 'no'}">${STAR()} Đạt cấp ${d.level} <small>(hiện tại: ${S.level})</small></li>
+      <li class="${S.coins >= d.cost ? 'ok' : 'no'}">${COIN()} ${fmt(d.cost)} xu <small>(đang có: ${fmt(S.coins)})</small></li></ul>
+    <button class="btn green wide" id="do-unlock" ${r.ok ? '' : 'disabled'}>${r.ok ? `Mở khóa · ${fmt(d.cost)} xu` : 'Chưa đủ điều kiện'}</button></div>`;
+  openModal(panel(`Mở Tầng ${fi + 1}`, body, { sm: true }), 'unlock');
+  $('#do-unlock').onclick = () => {
+    const res = unlockFloor(fi);
+    if (res.ok) { closeModal(); sfx.unlock(); bridge.scene.playUnlock(fi); toast(`Đã mở Tầng ${fi + 1}!`, 'ok'); }
+  };
+}
+
+// ================= lên cấp =================
+const levelQueue: any[] = [];
+function levelUp(p: any) { levelQueue.push(p); if (levelQueue.length === 1) setTimeout(showLevel, 500); }
+function showLevel() {
+  const p = levelQueue[0];
+  if (!p) return;
+  if (game.input.activePointer.isDown || openKind) { setTimeout(showLevel, 300); return; }
+  sfx.level(); bridge.scene.confetti();
+  const body = `<div class="inner lvup"><div class="lvup-star">${STAR()}<span>${p.level}</span></div>
+    <div class="rewards"><div>${COIN()}<b>+${p.reward.coins}</b></div><div>${GEM()}<b>+${p.reward.gems}</b></div></div>
+    ${p.crops.length ? `<p class="txt">Hạt giống mới:</p><div class="newcrops">${p.crops.map((c: any) => `<div class="slot">${itemSVG(c.id)}</div>`).join('')}</div>` : ''}
+    ${p.floors.length ? `<p class="txt">Bạn đã có thể mở <b>Tầng ${p.floors[0].i + 1}</b>!</p>` : ''}
+    <button class="btn green wide" id="lv-ok">Tuyệt vời!</button></div>`;
+  openModal(panel(`Lên cấp ${p.level}!`, body, { sm: true, ribbon: 'green' }), 'level');
+  $('#lv-ok').onclick = () => {
+    closeModal(); levelQueue.shift();
+    if (levelQueue.length) setTimeout(showLevel, 300);
+    else if (p.floors.length) bridge.scene.scrollToFloor(p.floors[0].i);
+  };
+}
+
+// ================= toast / chú thích chậu =================
+function toast(msg: string, kind: 'ok' | 'warn' | 'info' = 'info') {
+  const box = $('#toasts');
+  const el = document.createElement('div');
+  el.className = `toast ${kind}`; el.textContent = msg;
+  box.appendChild(el);
+  while (box.children.length > 3) box.firstElementChild?.remove();
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 2400);
+}
+let tipTimer: number | undefined;
+let tipPot: { fi: number; pi: number } | null = null;
+function potTip(fi: number, pi: number, sx: number, sy: number) {
+  tipPot = { fi, pi };
+  const pos = gameToDom(sx, sy);
+  const tip = $('#tip');
+  tip.style.left = `${pos.x}px`; tip.style.top = `${pos.y}px`;
+  renderTip(); tip.classList.add('show');
+  clearInterval(tipTimer); tipTimer = window.setInterval(renderTip, 250);
+}
+function renderTip() {
+  if (!tipPot) return;
+  const p = S.floors[tipPot.fi].pots[tipPot.pi];
+  if (!p.c || progress(p) >= 1) { hideTip(); return; }
+  const rem = remaining(p), cost = speedUpCost(rem);
+  $('#tip').innerHTML = `<div class="tip-head">${itemSVG(p.c)}<div><b>${CROP[p.c].name}</b><small>Chín sau ${fmtTime(rem)}</small></div></div>
+    <div class="bar"><i style="width:${(progress(p) * 100).toFixed(1)}%"></i></div>
+    <button class="btn sm purple" id="speed">Chín ngay · ${cost} ${GEM()}</button>`;
+  const { fi, pi } = tipPot;
+  $('#speed').onclick = (e) => {
+    e.stopPropagation();
+    const r = speedUp(fi, pi);
+    if (r.ok) { sfx.unlock(); hideTip(); } else { sfx.deny(); toast('Không đủ kim cương, lên cấp để nhận thêm', 'warn'); }
+  };
+}
+function hideTip() { tipPot = null; clearInterval(tipTimer); $('#tip')?.classList.remove('show'); }
+
+// ================= HƯỚNG DẪN TÂN THỦ (Bé Mây) =================
+interface Step { text: string; target?: string | 'pot' | 'pots'; until?: string; next?: boolean; onEnter?: () => void }
+const TUT: Step[] = [
+  { text: 'Chào bạn! Mình là <b>Bé Mây</b>. Cùng mình biến những tầng mây này thành khu vườn đẹp nhất nhé!', next: true },
+  { text: 'Chạm vào một <b>chậu trống</b> rồi chọn <b>Lúa mì</b> để gieo hạt.', target: 'pot', until: 'plant' },
+  { text: 'Giỏi lắm! Giờ <b>vuốt qua các chậu trống</b> còn lại để gieo hết một lượt.', target: 'pots', until: 'plant3', next: true },
+  { text: 'Lúa mì chín sau 15 giây. Khi cây phát sáng, <b>chạm hoặc vuốt</b> qua để thu hoạch!', target: 'pots', until: 'harvest' },
+  { text: 'Bác Gấu đang cần lúa mì! Mở <b>Giao hàng</b> rồi bấm <b>Giao hàng</b> khi đủ hàng.', target: '#b-orders', until: 'order' },
+  { text: 'Xuất sắc! Mở <b>Kho</b> để xem nông sản và bán bớt cho Bác Gấu.', target: '#b-kho', until: 'sell' },
+  { text: 'Hộp thư có <b>quà chào mừng</b> đấy, mở ra nhận đi!', target: '#b-mail', until: 'mail' },
+  { text: 'Lên <b>cấp 2</b> là mở được <b>Tầng 2</b>. Bấm <b>LÊN</b> để xem các tầng mây phía trên nhé!', target: '#b-up', next: true },
+  { text: 'Bạn đã sẵn sàng rồi! Nhớ ghé <b>Thành tích</b> để nhận thưởng. Mình gửi quà hoàn thành vào Hộp thư rồi đó!', target: '#b-ach', next: true,
+    onEnter: () => { sendMail(({ from: 'may', title: 'Quà hoàn thành hướng dẫn', body: 'Bạn học nhanh lắm! Đây là quà của Bé Mây.', reward: { coins: 150, gems: 5, mats: { plank: 1, paint: 1, nail: 1 } } })); } },
+];
+let plantedSinceStep = 0;
+function showGuide(on: boolean) {
+  const g = $('#guide');
+  if (!on || S.tut >= TUT.length) { g.classList.remove('show'); $('#hand').classList.remove('show'); $('#ring').classList.remove('show'); return; }
+  const st = TUT[S.tut];
+  $('#g-txt').innerHTML = st.text;
+  $('#g-next').style.display = st.next ? '' : 'none';
+  $('#g-skip').style.display = S.tut === 0 ? '' : 'none';
+  g.classList.add('show');
+  placeGuide();
+}
+function nextTut(fromButton = false) {
+  if (S.tut >= TUT.length) return;
+  const st = TUT[S.tut];
+  if (fromButton && st.until === 'plant3' && plantedSinceStep < 1) return;
+  setTut(S.tut + 1);
+  plantedSinceStep = 0;
+  if (S.tut >= TUT.length) { showGuide(false); return; }
+  TUT[S.tut].onEnter?.();
+  // bỏ qua bước giao hàng nếu không còn đơn lúa mì (người chơi đã làm trước)
+  showGuide(true);
+}
+function onTutEvent(ev: string) {
+  if (S.tut >= TUT.length) return;
+  const st = TUT[S.tut];
+  if (ev === 'plant') plantedSinceStep++;
+  if (st.until === ev) { sfx.pop(); setTimeout(() => nextTut(), 350); return; }
+  if (st.until === 'plant3' && ev === 'plant' && S.floors[0].pots.every(p => p.c)) setTimeout(() => nextTut(), 350);
+}
+function emitOpen(kind: string) {
+  // mở đúng bảng thì ẩn tay chỉ để không che nội dung
+  if (S.tut < TUT.length) placeGuide();
+  void kind;
+}
+function placeGuide() {
+  const hand = $('#hand'), ring = $('#ring');
+  if (S.tut >= TUT.length || !$('#guide').classList.contains('show') || openKind) { hand.classList.remove('show'); ring.classList.remove('show'); return; }
+  const st = TUT[S.tut];
+  if (!st.target) { hand.classList.remove('show'); ring.classList.remove('show'); return; }
+  const stage = $('#stage').getBoundingClientRect();
+  let x = 0, y = 0;
+  if (st.target === 'pot' || st.target === 'pots') {
+    const pots = S.floors[0].pots;
+    let pi = 0;
+    if (st.until === 'harvest') pi = Math.max(0, pots.findIndex(p => p.c && progress(p) >= 1));
+    else if (st.target === 'pot') pi = Math.max(0, pots.findIndex(p => !p.c));
+    else pi = Math.max(0, pots.findIndex(p => !p.c));
+    const g = bridge.scene.potScreen(0, pi);
+    const d = gameToDom(g.x, g.y);
+    x = d.x; y = d.y;
+    hand.classList.toggle('swipe', st.target === 'pots' && st.until !== 'harvest');
+  } else {
+    const el = $(st.target);
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    x = r.left + r.width / 2 - stage.left; y = r.top + r.height / 2 - stage.top;
+    hand.classList.remove('swipe');
+  }
+  hand.style.left = `${x}px`; hand.style.top = `${y}px`;
+  ring.style.left = `${x}px`; ring.style.top = `${y}px`;
+  hand.classList.add('show'); ring.classList.toggle('show', !hand.classList.contains('swipe'));
+}

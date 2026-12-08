@@ -1,0 +1,329 @@
+import {
+  ACHS, CROP, CROPS, FLOORS, LOGIN_GIFTS, MAT_DROP, MAT_LIST, ORDER_COOLDOWN, ORDER_SLOTS, POTS_PER_FLOOR, START, STAGE_AT,
+  levelReward, speedUpCost, storageCap, storageUpgradeCost, xpToNext,
+} from './config';
+
+export interface Pot { c: string | null; t: number; }
+export interface Floor { open: boolean; pots: Pot[]; }
+export interface Reward { coins?: number; gems?: number; xp?: number; mats?: Record<string, number>; items?: Record<string, number>; }
+export interface Order { items: { crop: string; n: number }[]; reward: Reward; }
+export interface OrderSlot { order: Order | null; readyAt: number; }
+export interface Mail { id: number; from: 'may' | 'gau' | 'sys'; title: string; body: string; reward: Reward; at: number; }
+export interface GameState {
+  v: number;
+  coins: number; gems: number; xp: number; level: number;
+  inv: Record<string, number>;
+  mats: Record<string, number>;
+  capLv: number;
+  floors: Floor[];
+  orders: OrderSlot[];
+  mail: Mail[]; mailSeq: number;
+  stats: Record<string, number>;
+  ach: Record<string, number>;
+  login: { last: string; streak: number };
+  tut: number;
+  sound: boolean;
+  created: number; lastSeen: number;
+  hints: Record<string, boolean>;
+}
+
+const KEY = 'maymam.save.v1';
+const emptyPots = () => Array.from({ length: POTS_PER_FLOOR }, () => ({ c: null, t: 0 }));
+
+function fresh(): GameState {
+  const now = Date.now();
+  return {
+    v: 3, coins: START.coins, gems: START.gems, xp: 0, level: 1,
+    inv: {}, mats: {}, capLv: 0,
+    floors: FLOORS.map((_, i) => ({ open: i === 0, pots: emptyPots() })),
+    orders: Array.from({ length: ORDER_SLOTS }, () => ({ order: null, readyAt: 0 })),
+    mail: [], mailSeq: 1,
+    stats: { harvest: 0, orders: 0, earned: 0, floors: 1 },
+    ach: {},
+    login: { last: '', streak: 0 },
+    tut: 0,
+    sound: true, created: now, lastSeen: now, hints: {},
+  };
+}
+
+export let S: GameState = load();
+
+function load(): GameState {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const s = JSON.parse(raw) as GameState;
+      const f = fresh();
+      // nâng cấp bản lưu cũ: thêm trường mới, chỉnh số chậu/tầng
+      for (const k of Object.keys(f) as (keyof GameState)[]) if ((s as any)[k] === undefined) (s as any)[k] = (f as any)[k];
+      while (s.floors.length < FLOORS.length) s.floors.push({ open: false, pots: emptyPots() });
+      s.floors = s.floors.slice(0, FLOORS.length);
+      s.floors.forEach(fl => {
+        fl.pots = fl.pots.slice(0, POTS_PER_FLOOR);
+        while (fl.pots.length < POTS_PER_FLOOR) fl.pots.push({ c: null, t: 0 });
+      });
+      while (s.orders.length < ORDER_SLOTS) s.orders.push({ order: null, readyAt: 0 });
+      s.stats.floors = s.floors.filter(x => x.open).length;
+      if ((s.v ?? 1) < 3 && s.hints?.sell) s.tut = 99; // người chơi cũ đã qua hướng dẫn
+      s.v = 3;
+      return s;
+    }
+  } catch { /* lưu hỏng → bắt đầu mới */ }
+  return fresh();
+}
+
+let saveTimer: number | undefined;
+export function save(now = false) {
+  const doSave = () => {
+    S.lastSeen = Date.now();
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* bộ nhớ đầy / bị chặn */ }
+  };
+  if (now) { doSave(); return; }
+  clearTimeout(saveTimer);
+  saveTimer = window.setTimeout(doSave, 300);
+}
+export function resetGame() {
+  try { localStorage.removeItem(KEY); } catch { /* */ }
+  S = fresh();
+  save(true);
+}
+
+// ---------------- sự kiện ----------------
+type Ev = 'change' | 'levelup' | 'toast' | 'tut' | 'full' | 'drop';
+const listeners: Record<string, ((p?: any) => void)[]> = {};
+export function on(ev: Ev, fn: (p?: any) => void) { (listeners[ev] ??= []).push(fn); }
+export function emit(ev: Ev, p?: any) { (listeners[ev] ?? []).forEach(f => f(p)); }
+
+// ---------------- truy vấn ----------------
+export function progress(p: Pot, now = Date.now()): number {
+  if (!p.c) return 0;
+  return Math.min(1, (now - p.t) / (CROP[p.c].grow * 1000));
+}
+export function stage(p: Pot, now = Date.now()): number {
+  const pr = progress(p, now);
+  if (pr >= 1) return 3;
+  if (pr >= STAGE_AT[2]) return 2;
+  if (pr >= STAGE_AT[1]) return 1;
+  return 0;
+}
+export function remaining(p: Pot, now = Date.now()): number {
+  if (!p.c) return 0;
+  return Math.max(0, CROP[p.c].grow - (now - p.t) / 1000);
+}
+export function ripeCount(now = Date.now()): number {
+  let n = 0;
+  S.floors.forEach(f => f.open && f.pots.forEach(p => { if (p.c && progress(p, now) >= 1) n++; }));
+  return n;
+}
+export const invCount = () => Object.values(S.inv).reduce((a, b) => a + b, 0);
+export const cap = () => storageCap(S.capLv);
+export function unlockedCrops() { return CROPS.filter(c => c.unlock <= S.level); }
+
+// ---------------- phần thưởng ----------------
+export function grant(r: Reward) {
+  if (r.coins) S.coins += r.coins;
+  if (r.gems) S.gems += r.gems;
+  if (r.mats) for (const [k, v] of Object.entries(r.mats)) S.mats[k] = (S.mats[k] ?? 0) + v;
+  if (r.items) for (const [k, v] of Object.entries(r.items)) S.inv[k] = (S.inv[k] ?? 0) + v;
+  if (r.xp) addXp(r.xp);
+}
+
+export function addXp(n: number) {
+  S.xp += n;
+  while (S.xp >= xpToNext(S.level)) {
+    S.xp -= xpToNext(S.level);
+    S.level++;
+    const r = levelReward(S.level);
+    S.coins += r.coins; S.gems += r.gems;
+    const newCrops = CROPS.filter(c => c.unlock === S.level);
+    const newFloors = FLOORS.map((f, i) => ({ ...f, i })).filter(f => f.level === S.level && f.i > 0);
+    emit('levelup', { level: S.level, reward: r, crops: newCrops, floors: newFloors });
+  }
+}
+
+// ---------------- hành động vườn ----------------
+export type Result = { ok: true } | { ok: false; reason: string };
+
+export function plant(fi: number, pi: number, cropId: string): Result {
+  const f = S.floors[fi]; const p = f?.pots[pi]; const c = CROP[cropId];
+  if (!f || !f.open || !p) return { ok: false, reason: 'locked' };
+  if (p.c) return { ok: false, reason: 'busy' };
+  if (c.unlock > S.level) return { ok: false, reason: 'level' };
+  if (S.coins < c.seed) return { ok: false, reason: 'coins' };
+  S.coins -= c.seed;
+  p.c = cropId; p.t = Date.now();
+  save(); emit('change'); emit('tut', 'plant');
+  return { ok: true };
+}
+
+export function harvest(fi: number, pi: number): { ok: boolean; reason?: string; crop?: string; xp?: number; mat?: string } {
+  const p = S.floors[fi]?.pots[pi];
+  if (!p || !p.c || progress(p) < 1) return { ok: false };
+  if (invCount() >= cap()) { emit('full'); return { ok: false, reason: 'full' }; }
+  const crop = p.c;
+  p.c = null; p.t = 0;
+  S.inv[crop] = (S.inv[crop] ?? 0) + 1;
+  S.stats.harvest++;
+  let mat: string | undefined;
+  if (Math.random() < MAT_DROP) {
+    mat = MAT_LIST[Math.floor(Math.random() * MAT_LIST.length)].id;
+    S.mats[mat] = (S.mats[mat] ?? 0) + 1;
+  }
+  const xp = CROP[crop].xp;
+  addXp(xp);
+  save(); emit('change'); emit('tut', 'harvest');
+  return { ok: true, crop, xp, mat };
+}
+
+export function sell(cropId: string, n: number): number {
+  const have = S.inv[cropId] ?? 0;
+  const k = Math.min(have, n);
+  if (k <= 0) return 0;
+  S.inv[cropId] = have - k;
+  if (S.inv[cropId] === 0) delete S.inv[cropId];
+  const gain = k * CROP[cropId].sell;
+  S.coins += gain;
+  S.stats.earned += gain;
+  save(); emit('change'); emit('tut', 'sell');
+  return gain;
+}
+
+export function canUnlockFloor(fi: number): Result {
+  const d = FLOORS[fi];
+  if (!d) return { ok: false, reason: 'none' };
+  if (S.floors[fi].open) return { ok: false, reason: 'open' };
+  if (fi > 0 && !S.floors[fi - 1].open) return { ok: false, reason: 'prev' };
+  if (S.level < d.level) return { ok: false, reason: 'level' };
+  if (S.coins < d.cost) return { ok: false, reason: 'coins' };
+  return { ok: true };
+}
+export function unlockFloor(fi: number): Result {
+  const r = canUnlockFloor(fi);
+  if (!r.ok) return r;
+  S.coins -= FLOORS[fi].cost;
+  S.floors[fi].open = true;
+  S.stats.floors = S.floors.filter(x => x.open).length;
+  save(); emit('change'); emit('tut', 'floor');
+  return { ok: true };
+}
+
+export function speedUp(fi: number, pi: number): Result {
+  const p = S.floors[fi]?.pots[pi];
+  if (!p || !p.c) return { ok: false, reason: 'empty' };
+  const cost = speedUpCost(remaining(p));
+  if (S.gems < cost) return { ok: false, reason: 'gems' };
+  S.gems -= cost;
+  p.t = Date.now() - CROP[p.c].grow * 1000;
+  save(); emit('change');
+  return { ok: true };
+}
+
+// ---------------- kho ----------------
+export function upgradeStorage(useGems: boolean): Result {
+  const c = storageUpgradeCost(S.capLv);
+  if (useGems) {
+    if (S.gems < c.gems) return { ok: false, reason: 'gems' };
+    S.gems -= c.gems;
+  } else {
+    if (MAT_LIST.some(m => (S.mats[m.id] ?? 0) < c.mats)) return { ok: false, reason: 'mats' };
+    MAT_LIST.forEach(m => { S.mats[m.id] -= c.mats; });
+  }
+  S.capLv++;
+  save(); emit('change');
+  return { ok: true };
+}
+
+// ---------------- đơn hàng ----------------
+function makeOrder(): Order {
+  const pool = unlockedCrops();
+  // đơn đầu tiên của tân thủ luôn là lúa mì cho dễ
+  if (S.stats.orders === 0 && !S.orders.some(o => o.order)) {
+    return { items: [{ crop: 'wheat', n: 3 }], reward: { coins: 40, xp: 6, mats: { plank: 1 } } };
+  }
+  const kinds = Math.min(pool.length, 1 + Math.floor(Math.random() * Math.min(3, 1 + S.level / 3)));
+  const picks = [...pool].sort(() => Math.random() - 0.5).slice(0, kinds);
+  const items = picks.map(c => ({ crop: c.id, n: Math.max(1, Math.round((2 + Math.random() * 3 + S.level * 0.4) * (30 / Math.max(30, c.grow)) ** 0.25)) }));
+  const value = items.reduce((a, it) => a + it.n * CROP[it.crop].sell, 0);
+  const xp = items.reduce((a, it) => a + it.n * CROP[it.crop].xp, 0);
+  const reward: Reward = { coins: Math.round(value * 1.6 + 10), xp: Math.round(xp * 1.5 + 2) };
+  if (Math.random() < 0.35) reward.mats = { [MAT_LIST[Math.floor(Math.random() * 3)].id]: 1 };
+  return { items, reward };
+}
+export function tickOrders(now = Date.now()): boolean {
+  let changed = false;
+  for (const s of S.orders) if (!s.order && now >= s.readyAt) { s.order = makeOrder(); changed = true; }
+  if (changed) { save(); emit('change'); }
+  return changed;
+}
+export function canDeliver(o: Order) { return o.items.every(it => (S.inv[it.crop] ?? 0) >= it.n); }
+export function deliver(i: number): Result {
+  const slot = S.orders[i];
+  if (!slot?.order) return { ok: false, reason: 'none' };
+  if (!canDeliver(slot.order)) return { ok: false, reason: 'missing' };
+  slot.order.items.forEach(it => { S.inv[it.crop] -= it.n; if (!S.inv[it.crop]) delete S.inv[it.crop]; });
+  const r = slot.order.reward;
+  slot.order = null; slot.readyAt = Date.now() + ORDER_COOLDOWN * 1000;
+  S.stats.orders++;
+  if (r.coins) S.stats.earned += r.coins;
+  grant(r);
+  save(); emit('change'); emit('tut', 'order');
+  return { ok: true };
+}
+export function skipOrder(i: number) {
+  const slot = S.orders[i];
+  if (!slot?.order) return;
+  slot.order = null; slot.readyAt = Date.now() + 30_000;
+  save(); emit('change');
+}
+
+// ---------------- hộp thư ----------------
+export function sendMail(m: Omit<Mail, 'id' | 'at'>) {
+  S.mail.unshift({ ...m, id: S.mailSeq++, at: Date.now() });
+  save(); emit('change');
+}
+export function claimMail(id: number): Reward | null {
+  const i = S.mail.findIndex(m => m.id === id);
+  if (i < 0) return null;
+  const m = S.mail[i];
+  S.mail.splice(i, 1);
+  grant(m.reward);
+  save(); emit('change'); emit('tut', 'mail');
+  return m.reward;
+}
+const dayKey = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+export function dailyLogin() {
+  if (S.mailSeq === 1 && S.mail.length === 0) {
+    sendMail({ from: 'may', title: 'Chào mừng đến Mây Mầm!', body: 'Bé Mây gửi bạn ít quà khởi đầu. Chăm vườn thật vui nhé!', reward: { coins: 50, gems: 3 } });
+  }
+  const today = dayKey();
+  if (S.login.last === today) return;
+  const y = dayKey(Date.now() - 86400_000);
+  S.login.streak = S.login.last === y ? S.login.streak + 1 : 1;
+  S.login.last = today;
+  const k = ((S.login.streak - 1) % 7);
+  const g = LOGIN_GIFTS[k];
+  const reward: Reward = { coins: g.coins, gems: g.gems };
+  if ((g as any).mats) reward.mats = Object.fromEntries(MAT_LIST.map(m => [m.id, (g as any).mats]));
+  sendMail({ from: 'sys', title: `Quà đăng nhập ngày ${k + 1}/7`, body: k === 6 ? 'Tuyệt vời! Bạn đã chơi đủ 7 ngày liên tiếp.' : 'Cảm ơn bạn đã ghé vườn hôm nay!', reward });
+}
+
+// ---------------- thành tích ----------------
+export function achState(id: string) {
+  const a = ACHS.find(x => x.id === id)!;
+  const tier = S.ach[id] ?? 0;
+  const val = S.stats[a.stat] ?? 0;
+  const target = a.tiers[Math.min(tier, a.tiers.length - 1)];
+  return { a, tier, val, target, done: tier >= a.tiers.length, claimable: tier < a.tiers.length && val >= target };
+}
+export function claimAch(id: string): Reward | null {
+  const st = achState(id);
+  if (!st.claimable) return null;
+  const r = st.a.reward[st.tier];
+  S.ach[id] = st.tier + 1;
+  grant(r);
+  save(); emit('change'); emit('tut', 'ach');
+  return r;
+}
+export const achClaimable = () => ACHS.filter(a => achState(a.id).claimable).length;
+
+export function setTut(n: number) { S.tut = n; save(); }
