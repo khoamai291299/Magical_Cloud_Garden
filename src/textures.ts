@@ -28,9 +28,32 @@ export const IMG_KEYS = [...Object.keys(BOX), 'floor', 'trunk', 'branch', 'sky',
   'ground', 'g_shop', 'g_barn', 'g_deco', 'g_post', 'npc_may', 'npc_gau', 'ic_cart', 'ic_crate', 'dc_pinwheel_head', 'dc_pinwheel_stick',
   ...DECORS.map(d => d.id).filter(id => id !== 'dc_pinwheel' && !(id in BOX))];
 
-export function queueImages(scene: Phaser.Scene) {
+// Ảnh tải lười: 250 chậu sự kiện và 200 hình cây chín chỉ tải khi cần (giảm mạnh dung lượng lúc mở game)
+const isLazy = (k: string) => (k.startsWith('pot_') && !/^pot_t\d$/.test(k)) || k.startsWith('ripe_');
+export function queueImages(scene: Phaser.Scene, needed: Set<string>) {
   scene.load.setPath('assets/');
-  for (const k of IMG_KEYS) if (!scene.textures.exists(k)) scene.load.image(k, `${k}.webp`);
+  for (const k of IMG_KEYS) {
+    if (scene.textures.exists(k) || (isLazy(k) && !needed.has(k))) continue;
+    scene.load.image(k, `${k}.webp`);
+  }
+}
+function fitTex(scene: Phaser.Scene, k: string) {
+  const b = BOX[k]; if (!b || !scene.textures.exists(k)) return;
+  const f = scene.textures.getFrame(k);
+  (scene.textures.get(k) as any).customData = { scale: 1 / Math.min(b[0] / f.width, b[1] / f.height) };
+}
+const loading = new Set<string>();
+// tải thêm ảnh lúc đang chơi; trả về true nếu còn ảnh đang chờ tải (gọi done khi xong)
+export function ensureTextures(scene: Phaser.Scene, keys: string[], done: () => void): boolean {
+  const miss = [...new Set(keys)].filter(k => !scene.textures.exists(k));
+  if (!miss.length) return false;
+  const fresh = miss.filter(k => !loading.has(k));
+  if (!fresh.length) return true;
+  scene.load.setPath('assets/');
+  for (const k of fresh) { loading.add(k); scene.load.image(k, `${k}.webp`); }
+  scene.load.once('complete', () => { for (const k of fresh) { loading.delete(k); fitTex(scene, k); } done(); });
+  if (!scene.load.isLoading()) scene.load.start();
+  return true;
 }
 
 function svgToCanvas(svg: string, w: number, h: number, scale = 1): Promise<HTMLCanvasElement> {

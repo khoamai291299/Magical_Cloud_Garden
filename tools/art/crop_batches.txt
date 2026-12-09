@@ -1,0 +1,40 @@
+0 waterspinach | rice | radish | basil | chili | mustard | greenbean | rose | blueberry | potato
+    1) water spinach with hollow stems; 2) rice plant with golden drooping grain panicles; 3) white daikon radish poking out of soil with leaves; 4) basil with purple flowers; 5) red chili pepper bush; 6) green mustard greens; 7) green bean vine; 8) red rose bush; 9) blueberry bush; 10) potato plant with potatoes showing at the base
+1 barley | watermelon | perilla | chrysanthemum | sugarcane | lettuce | eggplant | orchid | orange | cilantro
+    1) barley with long-bearded ears; 2) watermelon vine with big striped melon; 3) purple-green perilla; 4) yellow chrysanthemum; 5) sugarcane stalks; 6) round butter lettuce; 7) purple eggplant plant; 8) purple orchid; 9) orange tree; 10) cilantro sprigs
+2 raspberry | sweetpotato | pea | lily | lemon | cabbage | bellpepper | cantaloupe | oat | banana
+    1) raspberry bush; 2) sweet potato vine with purple-red tubers; 3) pea pods vine; 4) pink lily; 5) lemon tree; 6) green round cabbage head; 7) red bell pepper plant; 8) netted cantaloupe; 9) oat plant with dangling oat spikelets; 10) banana plant with bunch
+3 tulip | pomelo | mint | onion | okra | grape | honeydew | apple | cauliflower | garlic
+    1) tulips; 2) pomelo tree; 3) mint plant; 4) onion bulbs with tall green stalks; 5) okra plant with pods; 6) purple grape vine; 7) yellow honeydew melon; 8) red apple tree; 9) white cauliflower head; 10) garlic bulbs with flat leaves
+4 lavender | lemongrass | millet | mungbean | pear | broccoli | cucumber | peach | ginger | maiflower
+    1) lavender; 2) lemongrass clump; 3) foxtail millet with fuzzy golden heads; 4) mung bean plant; 5) pear tree; 6) green broccoli; 7) cucumber vine on stake; 8) peach tree; 9) ginger rhizome with tall leaves; 10) yellow apricot blossom
+5 bottlegourd | papaya | peachblossom | blackberry | plum | napa | soybean | bittermelon | chives | lotus
+    1) bottle gourd vine; 2) papaya tree; 3) pink peach blossom; 4) blackberry bramble; 5) plum tree; 6) napa cabbage; 7) soybean plant with fuzzy pods; 8) bitter melon vine; 9) garlic chives; 10) pink lotus
+6 mango | amaranth | sorghum | turmeric | passionfruit | cranberry | guava | lychee | scallion | luffa
+    1) mango tree; 2) red amaranth leaves; 3) sorghum with red-brown grain clusters; 4) turmeric with orange root and broad leaves; 5) passion fruit vine with purple fruits; 6) cranberry shrub; 7) guava tree; 8) lychee tree; 9) green onions; 10) luffa gourd vine with yellow flowers
+7 peanut | malabar | waterlily | pineapple | beet | hydrangea | kiwi | dill | rye | zucchini
+    1) peanut plant with nuts at roots; 2) malabar spinach vine; 3) purple water lily; 4) pineapple plant; 5) red beetroot with red-veined leaves; 6) blue hydrangea; 7) kiwi vine; 8) feathery dill; 9) rye with slim dark ears; 10) zucchini plant
+8 longan | dahlia | dragonfruit | rambutan | spinach | cassava | rainbowflower | redbean | cherrytomato | gooseberry
+    1) longan tree; 2) dahlia; 3) dragon fruit cactus with pink fruits; 4) rambutan tree; 5) spinach bunch; 6) cassava with long brown roots; 7) rainbow-petal flower; 8) red bean pods; 9) cherry tomato clusters; 10) green gooseberries
+9 mangosteen | quinoa | carnation | startree | hibiscus | taro | gac | rosemary | bambooshoot | durian
+    1) mangosteen tree; 2) quinoa with colorful red-orange seed plumes; 3) carnation; 4) tree bearing glowing star fruits; 5) red hibiscus; 6) taro with big heart-shaped leaves and corm; 7) gac fruit vine with spiky red fruits; 8) rosemary bush; 9) bamboo shoots; 10) durian tree
+10 bokchoy | blackbean | capao | jackfruit | thyme | custardapple | glowshroom | goji | spiderlily | persimmon
+    1) baby bok choy; 2) black bean pods; 3) small white round eggplants; 4) jackfruit tree; 5) thyme with tiny flowers; 6) custard apple tree; 7) glowing mushrooms; 8) goji berry bush; 9) red spider lily; 10) persimmon tree
+11 kale | kohlrabi | yellowpepper | butternut | buckwheat | jicama | iceflower | jasmine | sesame | pomegranate
+    1) curly kale; 2) green kohlrabi bulb with leaves; 3) yellow bell pepper plant; 4) butternut squash; 5) buckwheat with white blossoms and dark seeds; 6) jicama with round tan root; 7) ice crystal flower; 8) white jasmine; 9) sesame plant; 10) pomegranate tree
+12 rauram | redcurrant | starfruit | katuk | artichoke | marigold | firedragonfruit | lentil | tamarind | yellowwatermelon
+    1) vietnamese coriander; 2) red currant strands; 3) starfruit tree; 4) katuk leafy shrub; 5) artichoke plant; 6) orange marigold; 7) flaming dragon fruit; 8) lentil plant; 9) tamarind tree; 10) yellow-flesh watermelon
+13 stickyrice | daisy | goldenapple | purpleyam | chayote | coconut | diepca | celery | bougainvillea | immortalpeach
+    1) golden sticky rice with heavy yellow panicles; 2) white daisies; 3) golden apples; 4) purple yam with heart leaves; 5) chayote vine; 6) small coconut palm; 7) fish mint heart leaves; 8) celery stalks; 9) pink bougainvillea; 10) immortal peaches with glow
+14 shallot | elderberry | cacao | aloe | chickpea | gerbera | blacktomato | kiwano | cotton | moonflower
+    1) purple shallot clusters; 2) elderberry clusters; 3) cacao tree with pods; 4) aloe vera; 5) chickpea plant; 6) gerbera daisy; 7) dark purple tomatoes; 8) horned orange kiwano melon; 9) cotton plant with fluffy bolls; 10) moon-shaped glowing flower
+15 leek | coffee | cottoncandy | lotusroot | blackrice | lilyvalley | hornchili | greengrape | tea | asparagus
+    1) leek stalks; 2) coffee shrub with red cherries; 3) cotton candy tree; 4) lotus root segments with lotus leaf; 5) purple black rice with dark purple panicles; 6) lily of the valley; 7) long horn chili; 8) green grape vine; 9) tea bush; 10) asparagus spears
+16 wingedbean | crystalmelon | apricot | stevia | ginseng | minipumpkin | camellia | cherry | amethystgrape | peony
+    1) winged bean vine; 2) crystal melon; 3) apricot tree; 4) stevia plant; 5) ginseng root with red berries on top; 6) tiny decorative pumpkins; 7) camellia; 8) cherry tree; 9) amethyst grapes; 10) peony
+17 bayberry | flax | wintermelon | snakemelon | fig | phoenixflower | magnolia | avocado | lingzhi | starapple
+    1) red bayberry shrub; 2) flax with blue flowers; 3) green winter melon vine; 4) long snake melon; 5) fig tree; 6) phoenix feather flower; 7) white magnolia; 8) avocado tree; 9) lingzhi mushroom; 10) star apple tree
+18 kumquat | snowlotus | goldenrice | cloudfruit | cookietree | angelbloom | meteorchili | magicpumpkin | gemflower | chimeplant
+    1) kumquat tree; 2) snow lotus; 3) solid gold rice; 4) fluffy cloud fruits; 5) cookie tree; 6) angel wing flower; 7) meteor chili; 8) magic glowing pumpkin; 9) gemstone flower; 10) wind chime bell plant
+19 timeflower
+    1) clock-faced time flower

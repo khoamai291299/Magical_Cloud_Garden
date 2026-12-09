@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
-import { BUG, CROP, DECOR, DECOR_SLOTS, FLOORS, HELPERS, POT_MOUTH, POTS_PER_FLOOR, RECIPES, W, ROMAN, evLevel, itemTex, youngTex, potArtLevel, potNorm, potTexKey } from './config';
+import { BUG, CROP, DECOR, DECOR_SLOTS, FLOORS, HELPERS, POT_MOUTH, POTS_PER_FLOOR, RECIPES, W, ROMAN, evLevel, itemTex, youngTex, CROPS, potArtLevel, potNorm, potTexKey } from './config';
 import { S, buildState, canDeliver, catchBug, collectCraft, harvest, invCount, cap, on, plant, progress, spawnBugs, stage, tickHelpers } from './state';
 import { bridge } from './bridge';
-import { buildTextures, queueImages, texScale } from './textures';
+import { buildTextures, ensureTextures, queueImages, texScale } from './textures';
 import { sfx, unlockAudio } from './sound';
 
 // ================= BỐ CỤC NGANG =================
@@ -94,8 +94,16 @@ export class GardenScene extends Phaser.Scene {
 
   constructor() { super('garden'); }
 
+  // ảnh cần ngay khi mở: chậu thường, chậu đang đặt, cây đang trồng và cây đã/sắp mở khóa
+  neededTex() {
+    const need = new Set<string>();
+    for (let t = 0; t < 9; t++) need.add(`pot_t${t}`);
+    S.floors.forEach(f => f.pots.forEach(p => { need.add(potTexKey(p.pt ?? 0, p.ev)); if (p.c) need.add(`ripe_${p.c}`); }));
+    for (const c of CROPS) if (c.unlock <= S.level + 1) need.add(`ripe_${c.id}`);
+    return need;
+  }
   preload() {
-    queueImages(this);
+    queueImages(this, this.neededTex());
     this.load.on('progress', (p: number) => this.game.events.emit('load-progress', p));
   }
 
@@ -384,6 +392,8 @@ export class GardenScene extends Phaser.Scene {
   // ======================= CẬP NHẬT HIỂN THỊ =======================
   refreshAll(force = false) {
     if (!this.ready) return;
+    // ảnh chậu/cây chưa tải → tải xong mới vẽ lại
+    if (ensureTextures(this, [...this.neededTex()], () => this.refreshAll(true))) return;
     const now = Date.now();
     for (const fv of this.floors) {
       const open = S.floors[fv.fi].open;

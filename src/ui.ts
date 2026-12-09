@@ -231,7 +231,10 @@ function refreshOpen() {
 let seedTarget: { fi: number; pi: number } | undefined;
 function openSeeds(target?: { fi: number; pi: number }) {
   seedTarget = target;
-  const body = `<div class="inner dark"><div class="grid seed-grid">${CROPS.map(c => {
+  // cây đã mở (mới nhất lên đầu) + vài cây sắp mở; toàn bộ 200 cây xem ở Sổ tay cây trồng
+  const open = CROPS.filter(c => c.unlock <= S.level).sort((a, b) => b.unlock - a.unlock || b.grow - a.grow);
+  const next = CROPS.filter(c => c.unlock > S.level).slice(0, 4);
+  const body = `<div class="inner dark"><div class="grid seed-grid">${[...open, ...next].map(c => {
     const locked = c.unlock > S.level;
     const poor = !locked && S.coins < c.seed;
     return `<button class="slot ${locked ? 'lock' : ''} ${bridge.tool === c.id ? 'sel' : ''}" data-id="${c.id}">
@@ -741,7 +744,7 @@ function openShop(tab: ShopTab = 'seeds') {
     title = 'Sổ tay cây trồng';
     const have = CROP_CATALOG.filter(c => hasCropArt(c.id)).length;
     const fmtG = (g: number) => g < 60 ? `${g}s` : g < 3600 ? `${Math.round(g / 60)}p` : `${+(g / 3600).toFixed(1)}g`;
-    body = `<div class="inner"><p class="txt">${CROP_CATALOG.length} loại cây, mở khóa dần tới cấp ${CROP_CATALOG[CROP_CATALOG.length - 1].unlock}. Đã có hình: ${have}; cây "đang vẽ" sẽ vào vườn khi có hình.</p>
+    body = `<div class="inner"><p class="txt">${CROP_CATALOG.length} loại cây, mở khóa dần tới cấp ${CROP_CATALOG[CROP_CATALOG.length - 1].unlock}.${have < CROP_CATALOG.length ? ` Đã có hình: ${have}; cây "đang vẽ" sẽ vào vườn khi có hình.` : ' Lên cấp để mở khóa thêm cây mới!'}</p>
       <div class="grid book">${CROP_CATALOG.map(c => { const art = hasCropArt(c.id); const lock = c.unlock > S.level;
         return `<div class="bk ${lock ? 'lock' : ''} ${art ? '' : 'wip'}"><div class="slot">${art ? img('ripe_' + c.id) : '<span class="q">?</span>'}<span class="lvq out">Cấp ${c.unlock}</span></div>
           <b>${c.name}</b><small>⏱ ${fmtG(c.grow)} · ${COIN()}${c.sell}</small>${art ? '' : '<small class="wiptag">đang vẽ</small>'}</div>`; }).join('')}</div></div>`;
