@@ -4,11 +4,11 @@
 
 import { POT_MOUTH, POT_NORM } from './potmeta';
 import { FAMILY_DATA, POT_SET_NAMES, POT_STATS } from './potdata';
-import { BASE_CROP_CAT, CROP_ART, CROP_CATS, ITEM_ART, NEW_CROPS } from './cropdata';
+import { BASE_CROP_CAT, BASE_CROP_XP, CROP_ART, CROP_CATS, ITEM_ART, NEW_CROPS } from './cropdata';
 export { POT_MOUTH, POT_NORM };
 
 export const GAME_NAME = 'Vườn Mây Lơ Đễnh';
-export const VERSION = '0.7.0 · chậu sự kiện bậc I–V, sự kiện giới hạn';
+export const VERSION = '0.8.0 · 500 chậu, 400 cây, cấp 1–100';
 
 // Khung hình NGANG: cao cố định 1080, rộng co giãn theo màn hình (1440–2400)
 export const GH = 1080;
@@ -29,7 +29,7 @@ export interface CropDef {
 
 // 200 loại cây (CROP_CATALOG), mở khóa dần tới cấp 60. Chỉ cây đã có hình cây chín mới vào vườn (CROPS);
 // cây chưa có hình hiện trong Sổ tay cây trồng là "đang vẽ".
-const BASE_CROPS: Omit<CropDef, 'cat'>[] = [
+const BASE_CROPS_RAW: Omit<CropDef, 'cat'>[] = [
   { id: 'wheat',     name: 'Lúa mì',      unlock: 1, seed: 2,  grow: 15,   sell: 4,   xp: 1,  leaf: '#86d45a' },
   { id: 'carrot',    name: 'Cà rốt',      unlock: 1, seed: 4,  grow: 40,   sell: 8,   xp: 2,  leaf: '#5ccc4c' },
   { id: 'mulberry',  name: 'Dâu tằm',     unlock: 2, seed: 6,  grow: 60,   sell: 12,  xp: 2,  leaf: '#4fae5c' },
@@ -40,6 +40,7 @@ const BASE_CROPS: Omit<CropDef, 'cat'>[] = [
   { id: 'pumpkin',   name: 'Bí ngô',      unlock: 6, seed: 30, grow: 1200, sell: 75,  xp: 12, leaf: '#4cb446' },
   { id: 'cloudbloom',name: 'Hoa mây',     unlock: 8, seed: 50, grow: 2700, sell: 140, xp: 20, leaf: '#5fd0b0' },
 ];
+const BASE_CROPS = BASE_CROPS_RAW.map(c => ({ ...c, xp: BASE_CROP_XP[c.id] ?? c.xp }));
 export const CROP_CATALOG: CropDef[] = [
   ...BASE_CROPS.map(c => ({ ...c, cat: BASE_CROP_CAT[c.id] })),
   ...NEW_CROPS.map(c => ({ id: c.id, name: c.name, unlock: c.unlock, seed: c.seed, grow: c.grow, sell: c.sell, xp: c.xp, leaf: '#5ccc4c', cat: c.cat })),
@@ -66,9 +67,13 @@ export const FLOORS: FloorDef[] = [
 
 export const START = { coins: 60, gems: 5 };
 
-// XP cần để lên từ cấp L lên L+1
+// ===== HỆ THỐNG KINH NGHIỆM =====
+// Cấp tối đa 100. XP cần để lên từ cấp L lên L+1 = (6·L^2.2 + 4·L) × hệ số dễ cho tân thủ (cấp 1–9 được giảm).
+// XP mỗi lần thu hoạch của từng cây = 1,1 × (phút lớn)^0,82 × (1 + cấp mở khóa/50), xem tools/data/crops.csv.
+// Chậu (cấp & sự kiện) và đất cộng thêm % XP; giao hàng, bắt côn trùng, thành tích, nhà sản xuất cũng cho XP.
+export const MAX_PLAYER_LEVEL = 100;
 export function xpToNext(level: number): number {
-  return Math.round(8 * Math.pow(level, 1.55) + 6 * (level - 1));
+  return Math.round((6 * Math.pow(level, 2.2) + 4 * level) * Math.min(1, 0.4 + 0.06 * level));
 }
 
 // Thưởng khi lên cấp

@@ -219,33 +219,283 @@
 218,cg_hoi@3,Chậu Hợi III,Chậu Hợi,III,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Vàng,18,54,36
 219,cg_hoi@4,Chậu Hợi IV,Chậu Hợi,IV,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Vàng,22,68,45
 220,cg_hoi@5,Chậu Hợi V,Chậu Hợi,V,12 con giáp,Tháng con giáp (đúng tháng của con giáp),Vàng,26,81,54
-221,kylan@1,Chậu Kỳ Lân I,Chậu Kỳ Lân,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,13,27,40
-222,kylan@2,Chậu Kỳ Lân II,Chậu Kỳ Lân,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,18,36,54
-223,kylan@3,Chậu Kỳ Lân III,Chậu Kỳ Lân,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,22,45,68
-224,kylan@4,Chậu Kỳ Lân IV,Chậu Kỳ Lân,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,26,54,81
-225,kylan@5,Chậu Kỳ Lân V,Chậu Kỳ Lân,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,31,63,94
-226,phuonghoang@1,Chậu Phượng Hoàng I,Chậu Phượng Hoàng,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,21,26,26
-227,phuonghoang@2,Chậu Phượng Hoàng II,Chậu Phượng Hoàng,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,29,34,34
-228,phuonghoang@3,Chậu Phượng Hoàng III,Chậu Phượng Hoàng,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,36,42,42
-229,phuonghoang@4,Chậu Phượng Hoàng IV,Chậu Phượng Hoàng,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,43,51,51
-230,phuonghoang@5,Chậu Phượng Hoàng V,Chậu Phượng Hoàng,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,50,60,60
-231,cachep@1,Chậu Cá Chép Hóa Rồng I,Chậu Cá Chép Hóa Rồng,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,13,40,27
-232,cachep@2,Chậu Cá Chép Hóa Rồng II,Chậu Cá Chép Hóa Rồng,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,18,54,36
-233,cachep@3,Chậu Cá Chép Hóa Rồng III,Chậu Cá Chép Hóa Rồng,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,22,68,45
-234,cachep@4,Chậu Cá Chép Hóa Rồng IV,Chậu Cá Chép Hóa Rồng,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,26,81,54
-235,cachep@5,Chậu Cá Chép Hóa Rồng V,Chậu Cá Chép Hóa Rồng,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,31,94,63
-236,cauvong@1,Chậu Cầu Vồng Mây I,Chậu Cầu Vồng Mây,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,21,26,26
-237,cauvong@2,Chậu Cầu Vồng Mây II,Chậu Cầu Vồng Mây,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,29,34,34
-238,cauvong@3,Chậu Cầu Vồng Mây III,Chậu Cầu Vồng Mây,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,36,42,42
-239,cauvong@4,Chậu Cầu Vồng Mây IV,Chậu Cầu Vồng Mây,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,43,51,51
-240,cauvong@5,Chậu Cầu Vồng Mây V,Chậu Cầu Vồng Mây,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,50,60,60
-241,vutru@1,Chậu Hành Tinh I,Chậu Hành Tinh,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,13,27,40
-242,vutru@2,Chậu Hành Tinh II,Chậu Hành Tinh,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,18,36,54
-243,vutru@3,Chậu Hành Tinh III,Chậu Hành Tinh,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,22,45,68
-244,vutru@4,Chậu Hành Tinh IV,Chậu Hành Tinh,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,26,54,81
-245,vutru@5,Chậu Hành Tinh V,Chậu Hành Tinh,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,31,63,94
-246,hoangcung@1,Chậu Hoàng Cung I,Chậu Hoàng Cung,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,13,40,27
-247,hoangcung@2,Chậu Hoàng Cung II,Chậu Hoàng Cung,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,18,54,36
-248,hoangcung@3,Chậu Hoàng Cung III,Chậu Hoàng Cung,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,22,68,45
-249,hoangcung@4,Chậu Hoàng Cung IV,Chậu Hoàng Cung,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,26,81,54
-250,hoangcung@5,Chậu Hoàng Cung V,Chậu Hoàng Cung,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,31,94,63
+221,phaohoa@1,Chậu Pháo Hoa Năm Mới I,Chậu Pháo Hoa Năm Mới,I,Lễ hội,Đón Năm Mới (12-29 → 01-05),Nhanh,14,17,17
+222,phaohoa@2,Chậu Pháo Hoa Năm Mới II,Chậu Pháo Hoa Năm Mới,II,Lễ hội,Đón Năm Mới (12-29 → 01-05),Nhanh,21,26,26
+223,phaohoa@3,Chậu Pháo Hoa Năm Mới III,Chậu Pháo Hoa Năm Mới,III,Lễ hội,Đón Năm Mới (12-29 → 01-05),Nhanh,29,34,34
+224,phaohoa@4,Chậu Pháo Hoa Năm Mới IV,Chậu Pháo Hoa Năm Mới,IV,Lễ hội,Đón Năm Mới (12-29 → 01-05),Nhanh,36,42,42
+225,phaohoa@5,Chậu Pháo Hoa Năm Mới V,Chậu Pháo Hoa Năm Mới,V,Lễ hội,Đón Năm Mới (12-29 → 01-05),Nhanh,43,51,51
+226,banhchung@1,Chậu Bánh Chưng I,Chậu Bánh Chưng,I,Tết,Tết Nguyên Đán (01-20 → 02-20),Vàng,9,27,18
+227,banhchung@2,Chậu Bánh Chưng II,Chậu Bánh Chưng,II,Tết,Tết Nguyên Đán (01-20 → 02-20),Vàng,13,40,27
+228,banhchung@3,Chậu Bánh Chưng III,Chậu Bánh Chưng,III,Tết,Tết Nguyên Đán (01-20 → 02-20),Vàng,18,54,36
+229,banhchung@4,Chậu Bánh Chưng IV,Chậu Bánh Chưng,IV,Tết,Tết Nguyên Đán (01-20 → 02-20),Vàng,22,68,45
+230,banhchung@5,Chậu Bánh Chưng V,Chậu Bánh Chưng,V,Tết,Tết Nguyên Đán (01-20 → 02-20),Vàng,26,81,54
+231,caudoi@1,Chậu Câu Đối Đỏ I,Chậu Câu Đối Đỏ,I,Tết,Tết Nguyên Đán (01-20 → 02-20),Kinh nghiệm,13,27,40
+232,caudoi@2,Chậu Câu Đối Đỏ II,Chậu Câu Đối Đỏ,II,Tết,Tết Nguyên Đán (01-20 → 02-20),Kinh nghiệm,18,36,54
+233,caudoi@3,Chậu Câu Đối Đỏ III,Chậu Câu Đối Đỏ,III,Tết,Tết Nguyên Đán (01-20 → 02-20),Kinh nghiệm,22,45,68
+234,caudoi@4,Chậu Câu Đối Đỏ IV,Chậu Câu Đối Đỏ,IV,Tết,Tết Nguyên Đán (01-20 → 02-20),Kinh nghiệm,26,54,81
+235,caudoi@5,Chậu Câu Đối Đỏ V,Chậu Câu Đối Đỏ,V,Tết,Tết Nguyên Đán (01-20 → 02-20),Kinh nghiệm,31,63,94
+236,hoadang@1,Chậu Hoa Đăng I,Chậu Hoa Đăng,I,Lễ hội,Rằm tháng Giêng (02-21 → 03-02),Kinh nghiệm,9,18,27
+237,hoadang@2,Chậu Hoa Đăng II,Chậu Hoa Đăng,II,Lễ hội,Rằm tháng Giêng (02-21 → 03-02),Kinh nghiệm,13,27,40
+238,hoadang@3,Chậu Hoa Đăng III,Chậu Hoa Đăng,III,Lễ hội,Rằm tháng Giêng (02-21 → 03-02),Kinh nghiệm,18,36,54
+239,hoadang@4,Chậu Hoa Đăng IV,Chậu Hoa Đăng,IV,Lễ hội,Rằm tháng Giêng (02-21 → 03-02),Kinh nghiệm,22,45,68
+240,hoadang@5,Chậu Hoa Đăng V,Chậu Hoa Đăng,V,Lễ hội,Rằm tháng Giêng (02-21 → 03-02),Kinh nghiệm,26,54,81
+241,socola@1,Chậu Sô-cô-la I,Chậu Sô-cô-la,I,Ngọt ngào,Lễ Tình Nhân (02-07 → 02-21),Vàng,9,27,18
+242,socola@2,Chậu Sô-cô-la II,Chậu Sô-cô-la,II,Ngọt ngào,Lễ Tình Nhân (02-07 → 02-21),Vàng,13,40,27
+243,socola@3,Chậu Sô-cô-la III,Chậu Sô-cô-la,III,Ngọt ngào,Lễ Tình Nhân (02-07 → 02-21),Vàng,18,54,36
+244,socola@4,Chậu Sô-cô-la IV,Chậu Sô-cô-la,IV,Ngọt ngào,Lễ Tình Nhân (02-07 → 02-21),Vàng,22,68,45
+245,socola@5,Chậu Sô-cô-la V,Chậu Sô-cô-la,V,Ngọt ngào,Lễ Tình Nhân (02-07 → 02-21),Vàng,26,81,54
+246,hongnhung@1,Chậu Hồng Nhung I,Chậu Hồng Nhung,I,Hội hoa,Quốc tế Phụ nữ (03-03 → 03-10),Vàng,13,40,27
+247,hongnhung@2,Chậu Hồng Nhung II,Chậu Hồng Nhung,II,Hội hoa,Quốc tế Phụ nữ (03-03 → 03-10),Vàng,18,54,36
+248,hongnhung@3,Chậu Hồng Nhung III,Chậu Hồng Nhung,III,Hội hoa,Quốc tế Phụ nữ (03-03 → 03-10),Vàng,22,68,45
+249,hongnhung@4,Chậu Hồng Nhung IV,Chậu Hồng Nhung,IV,Hội hoa,Quốc tế Phụ nữ (03-03 → 03-10),Vàng,26,81,54
+250,hongnhung@5,Chậu Hồng Nhung V,Chậu Hồng Nhung,V,Hội hoa,Quốc tế Phụ nữ (03-03 → 03-10),Vàng,31,94,63
+251,chuahuong@1,Chậu Hoa Mơ Chùa Hương I,Chậu Hoa Mơ Chùa Hương,I,Hội hoa,Lễ hội mùa xuân (02-20 → 03-15),Kinh nghiệm,9,18,27
+252,chuahuong@2,Chậu Hoa Mơ Chùa Hương II,Chậu Hoa Mơ Chùa Hương,II,Hội hoa,Lễ hội mùa xuân (02-20 → 03-15),Kinh nghiệm,13,27,40
+253,chuahuong@3,Chậu Hoa Mơ Chùa Hương III,Chậu Hoa Mơ Chùa Hương,III,Hội hoa,Lễ hội mùa xuân (02-20 → 03-15),Kinh nghiệm,18,36,54
+254,chuahuong@4,Chậu Hoa Mơ Chùa Hương IV,Chậu Hoa Mơ Chùa Hương,IV,Hội hoa,Lễ hội mùa xuân (02-20 → 03-15),Kinh nghiệm,22,45,68
+255,chuahuong@5,Chậu Hoa Mơ Chùa Hương V,Chậu Hoa Mơ Chùa Hương,V,Hội hoa,Lễ hội mùa xuân (02-20 → 03-15),Kinh nghiệm,26,54,81
+256,maymanxanh@1,Chậu Cỏ May Mắn I,Chậu Cỏ May Mắn,I,Lễ hội,Ngày Thánh Patrick (03-14 → 03-20),Vàng,9,27,18
+257,maymanxanh@2,Chậu Cỏ May Mắn II,Chậu Cỏ May Mắn,II,Lễ hội,Ngày Thánh Patrick (03-14 → 03-20),Vàng,13,40,27
+258,maymanxanh@3,Chậu Cỏ May Mắn III,Chậu Cỏ May Mắn,III,Lễ hội,Ngày Thánh Patrick (03-14 → 03-20),Vàng,18,54,36
+259,maymanxanh@4,Chậu Cỏ May Mắn IV,Chậu Cỏ May Mắn,IV,Lễ hội,Ngày Thánh Patrick (03-14 → 03-20),Vàng,22,68,45
+260,maymanxanh@5,Chậu Cỏ May Mắn V,Chậu Cỏ May Mắn,V,Lễ hội,Ngày Thánh Patrick (03-14 → 03-20),Vàng,26,81,54
+261,chuhe@1,Chậu Chú Hề Vui Nhộn I,Chậu Chú Hề Vui Nhộn,I,Lễ hội,Cá tháng Tư (03-30 → 04-03),Nhanh,14,17,17
+262,chuhe@2,Chậu Chú Hề Vui Nhộn II,Chậu Chú Hề Vui Nhộn,II,Lễ hội,Cá tháng Tư (03-30 → 04-03),Nhanh,21,26,26
+263,chuhe@3,Chậu Chú Hề Vui Nhộn III,Chậu Chú Hề Vui Nhộn,III,Lễ hội,Cá tháng Tư (03-30 → 04-03),Nhanh,29,34,34
+264,chuhe@4,Chậu Chú Hề Vui Nhộn IV,Chậu Chú Hề Vui Nhộn,IV,Lễ hội,Cá tháng Tư (03-30 → 04-03),Nhanh,36,42,42
+265,chuhe@5,Chậu Chú Hề Vui Nhộn V,Chậu Chú Hề Vui Nhộn,V,Lễ hội,Cá tháng Tư (03-30 → 04-03),Nhanh,43,51,51
+266,trungpsinh@1,Chậu Trứng Phục Sinh I,Chậu Trứng Phục Sinh,I,Lễ hội,Lễ Phục Sinh (04-04 → 04-14),Kinh nghiệm,9,18,27
+267,trungpsinh@2,Chậu Trứng Phục Sinh II,Chậu Trứng Phục Sinh,II,Lễ hội,Lễ Phục Sinh (04-04 → 04-14),Kinh nghiệm,13,27,40
+268,trungpsinh@3,Chậu Trứng Phục Sinh III,Chậu Trứng Phục Sinh,III,Lễ hội,Lễ Phục Sinh (04-04 → 04-14),Kinh nghiệm,18,36,54
+269,trungpsinh@4,Chậu Trứng Phục Sinh IV,Chậu Trứng Phục Sinh,IV,Lễ hội,Lễ Phục Sinh (04-04 → 04-14),Kinh nghiệm,22,45,68
+270,trungpsinh@5,Chậu Trứng Phục Sinh V,Chậu Trứng Phục Sinh,V,Lễ hội,Lễ Phục Sinh (04-04 → 04-14),Kinh nghiệm,26,54,81
+271,trongdong@1,Chậu Trống Đồng I,Chậu Trống Đồng,I,Văn hóa Việt,Giỗ Tổ Hùng Vương (04-15 → 04-21),Kinh nghiệm,13,27,40
+272,trongdong@2,Chậu Trống Đồng II,Chậu Trống Đồng,II,Văn hóa Việt,Giỗ Tổ Hùng Vương (04-15 → 04-21),Kinh nghiệm,18,36,54
+273,trongdong@3,Chậu Trống Đồng III,Chậu Trống Đồng,III,Văn hóa Việt,Giỗ Tổ Hùng Vương (04-15 → 04-21),Kinh nghiệm,22,45,68
+274,trongdong@4,Chậu Trống Đồng IV,Chậu Trống Đồng,IV,Văn hóa Việt,Giỗ Tổ Hùng Vương (04-15 → 04-21),Kinh nghiệm,26,54,81
+275,trongdong@5,Chậu Trống Đồng V,Chậu Trống Đồng,V,Văn hóa Việt,Giỗ Tổ Hùng Vương (04-15 → 04-21),Kinh nghiệm,31,63,94
+276,traidat@1,Chậu Trái Đất Xanh I,Chậu Trái Đất Xanh,I,Thiên nhiên,Ngày Trái Đất (04-22 → 04-28),Cân bằng,11,20,20
+277,traidat@2,Chậu Trái Đất Xanh II,Chậu Trái Đất Xanh,II,Thiên nhiên,Ngày Trái Đất (04-22 → 04-28),Cân bằng,16,30,30
+278,traidat@3,Chậu Trái Đất Xanh III,Chậu Trái Đất Xanh,III,Thiên nhiên,Ngày Trái Đất (04-22 → 04-28),Cân bằng,22,40,40
+279,traidat@4,Chậu Trái Đất Xanh IV,Chậu Trái Đất Xanh,IV,Thiên nhiên,Ngày Trái Đất (04-22 → 04-28),Cân bằng,28,50,50
+280,traidat@5,Chậu Trái Đất Xanh V,Chậu Trái Đất Xanh,V,Thiên nhiên,Ngày Trái Đất (04-22 → 04-28),Cân bằng,33,60,60
+281,bocau@1,Chậu Bồ Câu Hòa Bình I,Chậu Bồ Câu Hòa Bình,I,Lễ hội,Mùa hòa bình (04-29 → 05-03),Cân bằng,11,20,20
+282,bocau@2,Chậu Bồ Câu Hòa Bình II,Chậu Bồ Câu Hòa Bình,II,Lễ hội,Mùa hòa bình (04-29 → 05-03),Cân bằng,16,30,30
+283,bocau@3,Chậu Bồ Câu Hòa Bình III,Chậu Bồ Câu Hòa Bình,III,Lễ hội,Mùa hòa bình (04-29 → 05-03),Cân bằng,22,40,40
+284,bocau@4,Chậu Bồ Câu Hòa Bình IV,Chậu Bồ Câu Hòa Bình,IV,Lễ hội,Mùa hòa bình (04-29 → 05-03),Cân bằng,28,50,50
+285,bocau@5,Chậu Bồ Câu Hòa Bình V,Chậu Bồ Câu Hòa Bình,V,Lễ hội,Mùa hòa bình (04-29 → 05-03),Cân bằng,33,60,60
+286,camchuong@1,Chậu Cẩm Chướng Mẹ I,Chậu Cẩm Chướng Mẹ,I,Hội hoa,Ngày của Mẹ (05-08 → 05-14),Kinh nghiệm,9,18,27
+287,camchuong@2,Chậu Cẩm Chướng Mẹ II,Chậu Cẩm Chướng Mẹ,II,Hội hoa,Ngày của Mẹ (05-08 → 05-14),Kinh nghiệm,13,27,40
+288,camchuong@3,Chậu Cẩm Chướng Mẹ III,Chậu Cẩm Chướng Mẹ,III,Hội hoa,Ngày của Mẹ (05-08 → 05-14),Kinh nghiệm,18,36,54
+289,camchuong@4,Chậu Cẩm Chướng Mẹ IV,Chậu Cẩm Chướng Mẹ,IV,Hội hoa,Ngày của Mẹ (05-08 → 05-14),Kinh nghiệm,22,45,68
+290,camchuong@5,Chậu Cẩm Chướng Mẹ V,Chậu Cẩm Chướng Mẹ,V,Hội hoa,Ngày của Mẹ (05-08 → 05-14),Kinh nghiệm,26,54,81
+291,banhtro@1,Chậu Bánh Tro Đoan Ngọ I,Chậu Bánh Tro Đoan Ngọ,I,Văn hóa Việt,Tết Đoan Ngọ (06-01 → 06-07),Nhanh,14,17,17
+292,banhtro@2,Chậu Bánh Tro Đoan Ngọ II,Chậu Bánh Tro Đoan Ngọ,II,Văn hóa Việt,Tết Đoan Ngọ (06-01 → 06-07),Nhanh,21,26,26
+293,banhtro@3,Chậu Bánh Tro Đoan Ngọ III,Chậu Bánh Tro Đoan Ngọ,III,Văn hóa Việt,Tết Đoan Ngọ (06-01 → 06-07),Nhanh,29,34,34
+294,banhtro@4,Chậu Bánh Tro Đoan Ngọ IV,Chậu Bánh Tro Đoan Ngọ,IV,Văn hóa Việt,Tết Đoan Ngọ (06-01 → 06-07),Nhanh,36,42,42
+295,banhtro@5,Chậu Bánh Tro Đoan Ngọ V,Chậu Bánh Tro Đoan Ngọ,V,Văn hóa Việt,Tết Đoan Ngọ (06-01 → 06-07),Nhanh,43,51,51
+296,chame@1,Chậu Của Cha I,Chậu Của Cha,I,Lễ hội,Ngày của Cha (06-14 → 06-21),Vàng,9,27,18
+297,chame@2,Chậu Của Cha II,Chậu Của Cha,II,Lễ hội,Ngày của Cha (06-14 → 06-21),Vàng,13,40,27
+298,chame@3,Chậu Của Cha III,Chậu Của Cha,III,Lễ hội,Ngày của Cha (06-14 → 06-21),Vàng,18,54,36
+299,chame@4,Chậu Của Cha IV,Chậu Của Cha,IV,Lễ hội,Ngày của Cha (06-14 → 06-21),Vàng,22,68,45
+300,chame@5,Chậu Của Cha V,Chậu Của Cha,V,Lễ hội,Ngày của Cha (06-14 → 06-21),Vàng,26,81,54
+301,bongda@1,Chậu Bóng Đá I,Chậu Bóng Đá,I,Thể thao,Mùa bóng đá (06-11 → 07-10),Nhanh,14,17,17
+302,bongda@2,Chậu Bóng Đá II,Chậu Bóng Đá,II,Thể thao,Mùa bóng đá (06-11 → 07-10),Nhanh,21,26,26
+303,bongda@3,Chậu Bóng Đá III,Chậu Bóng Đá,III,Thể thao,Mùa bóng đá (06-11 → 07-10),Nhanh,29,34,34
+304,bongda@4,Chậu Bóng Đá IV,Chậu Bóng Đá,IV,Thể thao,Mùa bóng đá (06-11 → 07-10),Nhanh,36,42,42
+305,bongda@5,Chậu Bóng Đá V,Chậu Bóng Đá,V,Thể thao,Mùa bóng đá (06-11 → 07-10),Nhanh,43,51,51
+306,hachi@1,Chậu Mặt Trời Hạ Chí I,Chậu Mặt Trời Hạ Chí,I,Bốn mùa,Hạ chí (06-19 → 06-25),Nhanh,21,26,26
+307,hachi@2,Chậu Mặt Trời Hạ Chí II,Chậu Mặt Trời Hạ Chí,II,Bốn mùa,Hạ chí (06-19 → 06-25),Nhanh,29,34,34
+308,hachi@3,Chậu Mặt Trời Hạ Chí III,Chậu Mặt Trời Hạ Chí,III,Bốn mùa,Hạ chí (06-19 → 06-25),Nhanh,36,42,42
+309,hachi@4,Chậu Mặt Trời Hạ Chí IV,Chậu Mặt Trời Hạ Chí,IV,Bốn mùa,Hạ chí (06-19 → 06-25),Nhanh,43,51,51
+310,hachi@5,Chậu Mặt Trời Hạ Chí V,Chậu Mặt Trời Hạ Chí,V,Bốn mùa,Hạ chí (06-19 → 06-25),Nhanh,50,60,60
+311,phaohoadn@1,Chậu Pháo Hoa Sông Hàn I,Chậu Pháo Hoa Sông Hàn,I,Lễ hội,Lễ hội pháo hoa (06-26 → 07-08),Vàng,13,40,27
+312,phaohoadn@2,Chậu Pháo Hoa Sông Hàn II,Chậu Pháo Hoa Sông Hàn,II,Lễ hội,Lễ hội pháo hoa (06-26 → 07-08),Vàng,18,54,36
+313,phaohoadn@3,Chậu Pháo Hoa Sông Hàn III,Chậu Pháo Hoa Sông Hàn,III,Lễ hội,Lễ hội pháo hoa (06-26 → 07-08),Vàng,22,68,45
+314,phaohoadn@4,Chậu Pháo Hoa Sông Hàn IV,Chậu Pháo Hoa Sông Hàn,IV,Lễ hội,Lễ hội pháo hoa (06-26 → 07-08),Vàng,26,81,54
+315,phaohoadn@5,Chậu Pháo Hoa Sông Hàn V,Chậu Pháo Hoa Sông Hàn,V,Lễ hội,Lễ hội pháo hoa (06-26 → 07-08),Vàng,31,94,63
+316,domdom@1,Chậu Đom Đóm I,Chậu Đom Đóm,I,Thiên nhiên,Đêm hè đom đóm (07-07 → 07-14),Kinh nghiệm,9,18,27
+317,domdom@2,Chậu Đom Đóm II,Chậu Đom Đóm,II,Thiên nhiên,Đêm hè đom đóm (07-07 → 07-14),Kinh nghiệm,13,27,40
+318,domdom@3,Chậu Đom Đóm III,Chậu Đom Đóm,III,Thiên nhiên,Đêm hè đom đóm (07-07 → 07-14),Kinh nghiệm,18,36,54
+319,domdom@4,Chậu Đom Đóm IV,Chậu Đom Đóm,IV,Thiên nhiên,Đêm hè đom đóm (07-07 → 07-14),Kinh nghiệm,22,45,68
+320,domdom@5,Chậu Đom Đóm V,Chậu Đom Đóm,V,Thiên nhiên,Đêm hè đom đóm (07-07 → 07-14),Kinh nghiệm,26,54,81
+321,maymua@1,Chậu Mây Mưa I,Chậu Mây Mưa,I,Thiên nhiên,Mùa mưa (07-21 → 07-31),Nhanh,14,17,17
+322,maymua@2,Chậu Mây Mưa II,Chậu Mây Mưa,II,Thiên nhiên,Mùa mưa (07-21 → 07-31),Nhanh,21,26,26
+323,maymua@3,Chậu Mây Mưa III,Chậu Mây Mưa,III,Thiên nhiên,Mùa mưa (07-21 → 07-31),Nhanh,29,34,34
+324,maymua@4,Chậu Mây Mưa IV,Chậu Mây Mưa,IV,Thiên nhiên,Mùa mưa (07-21 → 07-31),Nhanh,36,42,42
+325,maymua@5,Chậu Mây Mưa V,Chậu Mây Mưa,V,Thiên nhiên,Mùa mưa (07-21 → 07-31),Nhanh,43,51,51
+326,ochuoc@1,Chậu Cầu Ô Thước I,Chậu Cầu Ô Thước,I,Lễ hội,Thất Tịch (08-01 → 08-07),Kinh nghiệm,13,27,40
+327,ochuoc@2,Chậu Cầu Ô Thước II,Chậu Cầu Ô Thước,II,Lễ hội,Thất Tịch (08-01 → 08-07),Kinh nghiệm,18,36,54
+328,ochuoc@3,Chậu Cầu Ô Thước III,Chậu Cầu Ô Thước,III,Lễ hội,Thất Tịch (08-01 → 08-07),Kinh nghiệm,22,45,68
+329,ochuoc@4,Chậu Cầu Ô Thước IV,Chậu Cầu Ô Thước,IV,Lễ hội,Thất Tịch (08-01 → 08-07),Kinh nghiệm,26,54,81
+330,ochuoc@5,Chậu Cầu Ô Thước V,Chậu Cầu Ô Thước,V,Lễ hội,Thất Tịch (08-01 → 08-07),Kinh nghiệm,31,63,94
+331,vulan@1,Chậu Hoa Hồng Vu Lan I,Chậu Hoa Hồng Vu Lan,I,Hội hoa,Lễ Vu Lan (08-23 → 08-31),Kinh nghiệm,9,18,27
+332,vulan@2,Chậu Hoa Hồng Vu Lan II,Chậu Hoa Hồng Vu Lan,II,Hội hoa,Lễ Vu Lan (08-23 → 08-31),Kinh nghiệm,13,27,40
+333,vulan@3,Chậu Hoa Hồng Vu Lan III,Chậu Hoa Hồng Vu Lan,III,Hội hoa,Lễ Vu Lan (08-23 → 08-31),Kinh nghiệm,18,36,54
+334,vulan@4,Chậu Hoa Hồng Vu Lan IV,Chậu Hoa Hồng Vu Lan,IV,Hội hoa,Lễ Vu Lan (08-23 → 08-31),Kinh nghiệm,22,45,68
+335,vulan@5,Chậu Hoa Hồng Vu Lan V,Chậu Hoa Hồng Vu Lan,V,Hội hoa,Lễ Vu Lan (08-23 → 08-31),Kinh nghiệm,26,54,81
+336,khaigiang@1,Chậu Bút Chì Khai Giảng I,Chậu Bút Chì Khai Giảng,I,Học đường,Mùa khai giảng (09-02 → 09-10),Kinh nghiệm,9,18,27
+337,khaigiang@2,Chậu Bút Chì Khai Giảng II,Chậu Bút Chì Khai Giảng,II,Học đường,Mùa khai giảng (09-02 → 09-10),Kinh nghiệm,13,27,40
+338,khaigiang@3,Chậu Bút Chì Khai Giảng III,Chậu Bút Chì Khai Giảng,III,Học đường,Mùa khai giảng (09-02 → 09-10),Kinh nghiệm,18,36,54
+339,khaigiang@4,Chậu Bút Chì Khai Giảng IV,Chậu Bút Chì Khai Giảng,IV,Học đường,Mùa khai giảng (09-02 → 09-10),Kinh nghiệm,22,45,68
+340,khaigiang@5,Chậu Bút Chì Khai Giảng V,Chậu Bút Chì Khai Giảng,V,Học đường,Mùa khai giảng (09-02 → 09-10),Kinh nghiệm,26,54,81
+341,aodai@1,Chậu Áo Dài I,Chậu Áo Dài,I,Văn hóa Việt,Phụ nữ Việt Nam (10-15 → 10-21),Vàng,13,40,27
+342,aodai@2,Chậu Áo Dài II,Chậu Áo Dài,II,Văn hóa Việt,Phụ nữ Việt Nam (10-15 → 10-21),Vàng,18,54,36
+343,aodai@3,Chậu Áo Dài III,Chậu Áo Dài,III,Văn hóa Việt,Phụ nữ Việt Nam (10-15 → 10-21),Vàng,22,68,45
+344,aodai@4,Chậu Áo Dài IV,Chậu Áo Dài,IV,Văn hóa Việt,Phụ nữ Việt Nam (10-15 → 10-21),Vàng,26,81,54
+345,aodai@5,Chậu Áo Dài V,Chậu Áo Dài,V,Văn hóa Việt,Phụ nữ Việt Nam (10-15 → 10-21),Vàng,31,94,63
+346,namrung@1,Chậu Nấm Rừng I,Chậu Nấm Rừng,I,Thiên nhiên,Mùa nấm (10-01 → 10-14),Nhanh,14,17,17
+347,namrung@2,Chậu Nấm Rừng II,Chậu Nấm Rừng,II,Thiên nhiên,Mùa nấm (10-01 → 10-14),Nhanh,21,26,26
+348,namrung@3,Chậu Nấm Rừng III,Chậu Nấm Rừng,III,Thiên nhiên,Mùa nấm (10-01 → 10-14),Nhanh,29,34,34
+349,namrung@4,Chậu Nấm Rừng IV,Chậu Nấm Rừng,IV,Thiên nhiên,Mùa nấm (10-01 → 10-14),Nhanh,36,42,42
+350,namrung@5,Chậu Nấm Rừng V,Chậu Nấm Rừng,V,Thiên nhiên,Mùa nấm (10-01 → 10-14),Nhanh,43,51,51
+351,trian@1,Chậu Tri Ân I,Chậu Tri Ân,I,Học đường,Ngày Nhà giáo (11-15 → 11-21),Kinh nghiệm,13,27,40
+352,trian@2,Chậu Tri Ân II,Chậu Tri Ân,II,Học đường,Ngày Nhà giáo (11-15 → 11-21),Kinh nghiệm,18,36,54
+353,trian@3,Chậu Tri Ân III,Chậu Tri Ân,III,Học đường,Ngày Nhà giáo (11-15 → 11-21),Kinh nghiệm,22,45,68
+354,trian@4,Chậu Tri Ân IV,Chậu Tri Ân,IV,Học đường,Ngày Nhà giáo (11-15 → 11-21),Kinh nghiệm,26,54,81
+355,trian@5,Chậu Tri Ân V,Chậu Tri Ân,V,Học đường,Ngày Nhà giáo (11-15 → 11-21),Kinh nghiệm,31,63,94
+356,muagat@1,Chậu Mùa Gặt I,Chậu Mùa Gặt,I,Bốn mùa,Lễ Tạ Ơn (11-22 → 11-30),Vàng,9,27,18
+357,muagat@2,Chậu Mùa Gặt II,Chậu Mùa Gặt,II,Bốn mùa,Lễ Tạ Ơn (11-22 → 11-30),Vàng,13,40,27
+358,muagat@3,Chậu Mùa Gặt III,Chậu Mùa Gặt,III,Bốn mùa,Lễ Tạ Ơn (11-22 → 11-30),Vàng,18,54,36
+359,muagat@4,Chậu Mùa Gặt IV,Chậu Mùa Gặt,IV,Bốn mùa,Lễ Tạ Ơn (11-22 → 11-30),Vàng,22,68,45
+360,muagat@5,Chậu Mùa Gặt V,Chậu Mùa Gặt,V,Bốn mùa,Lễ Tạ Ơn (11-22 → 11-30),Vàng,26,81,54
+361,hoadalat@1,Chậu Hoa Đà Lạt I,Chậu Hoa Đà Lạt,I,Hội hoa,Festival hoa Đà Lạt (12-10 → 12-25),Cân bằng,16,30,30
+362,hoadalat@2,Chậu Hoa Đà Lạt II,Chậu Hoa Đà Lạt,II,Hội hoa,Festival hoa Đà Lạt (12-10 → 12-25),Cân bằng,22,40,40
+363,hoadalat@3,Chậu Hoa Đà Lạt III,Chậu Hoa Đà Lạt,III,Hội hoa,Festival hoa Đà Lạt (12-10 → 12-25),Cân bằng,28,50,50
+364,hoadalat@4,Chậu Hoa Đà Lạt IV,Chậu Hoa Đà Lạt,IV,Hội hoa,Festival hoa Đà Lạt (12-10 → 12-25),Cân bằng,33,60,60
+365,hoadalat@5,Chậu Hoa Đà Lạt V,Chậu Hoa Đà Lạt,V,Hội hoa,Festival hoa Đà Lạt (12-10 → 12-25),Cân bằng,38,70,70
+366,dongchi@1,Chậu Đông Chí I,Chậu Đông Chí,I,Bốn mùa,Đông chí (12-20 → 12-24),Kinh nghiệm,9,18,27
+367,dongchi@2,Chậu Đông Chí II,Chậu Đông Chí,II,Bốn mùa,Đông chí (12-20 → 12-24),Kinh nghiệm,13,27,40
+368,dongchi@3,Chậu Đông Chí III,Chậu Đông Chí,III,Bốn mùa,Đông chí (12-20 → 12-24),Kinh nghiệm,18,36,54
+369,dongchi@4,Chậu Đông Chí IV,Chậu Đông Chí,IV,Bốn mùa,Đông chí (12-20 → 12-24),Kinh nghiệm,22,45,68
+370,dongchi@5,Chậu Đông Chí V,Chậu Đông Chí,V,Bốn mùa,Đông chí (12-20 → 12-24),Kinh nghiệm,26,54,81
+371,kylan@1,Chậu Kỳ Lân I,Chậu Kỳ Lân,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,13,27,40
+372,kylan@2,Chậu Kỳ Lân II,Chậu Kỳ Lân,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,18,36,54
+373,kylan@3,Chậu Kỳ Lân III,Chậu Kỳ Lân,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,22,45,68
+374,kylan@4,Chậu Kỳ Lân IV,Chậu Kỳ Lân,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,26,54,81
+375,kylan@5,Chậu Kỳ Lân V,Chậu Kỳ Lân,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,31,63,94
+376,phuonghoang@1,Chậu Phượng Hoàng I,Chậu Phượng Hoàng,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,21,26,26
+377,phuonghoang@2,Chậu Phượng Hoàng II,Chậu Phượng Hoàng,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,29,34,34
+378,phuonghoang@3,Chậu Phượng Hoàng III,Chậu Phượng Hoàng,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,36,42,42
+379,phuonghoang@4,Chậu Phượng Hoàng IV,Chậu Phượng Hoàng,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,43,51,51
+380,phuonghoang@5,Chậu Phượng Hoàng V,Chậu Phượng Hoàng,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,50,60,60
+381,cachep@1,Chậu Cá Chép Hóa Rồng I,Chậu Cá Chép Hóa Rồng,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,13,40,27
+382,cachep@2,Chậu Cá Chép Hóa Rồng II,Chậu Cá Chép Hóa Rồng,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,18,54,36
+383,cachep@3,Chậu Cá Chép Hóa Rồng III,Chậu Cá Chép Hóa Rồng,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,22,68,45
+384,cachep@4,Chậu Cá Chép Hóa Rồng IV,Chậu Cá Chép Hóa Rồng,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,26,81,54
+385,cachep@5,Chậu Cá Chép Hóa Rồng V,Chậu Cá Chép Hóa Rồng,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,31,94,63
+386,cauvong@1,Chậu Cầu Vồng Mây I,Chậu Cầu Vồng Mây,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,21,26,26
+387,cauvong@2,Chậu Cầu Vồng Mây II,Chậu Cầu Vồng Mây,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,29,34,34
+388,cauvong@3,Chậu Cầu Vồng Mây III,Chậu Cầu Vồng Mây,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,36,42,42
+389,cauvong@4,Chậu Cầu Vồng Mây IV,Chậu Cầu Vồng Mây,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,43,51,51
+390,cauvong@5,Chậu Cầu Vồng Mây V,Chậu Cầu Vồng Mây,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,50,60,60
+391,vutru@1,Chậu Hành Tinh I,Chậu Hành Tinh,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,13,27,40
+392,vutru@2,Chậu Hành Tinh II,Chậu Hành Tinh,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,18,36,54
+393,vutru@3,Chậu Hành Tinh III,Chậu Hành Tinh,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,22,45,68
+394,vutru@4,Chậu Hành Tinh IV,Chậu Hành Tinh,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,26,54,81
+395,vutru@5,Chậu Hành Tinh V,Chậu Hành Tinh,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,31,63,94
+396,hoangcung@1,Chậu Hoàng Cung I,Chậu Hoàng Cung,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,13,40,27
+397,hoangcung@2,Chậu Hoàng Cung II,Chậu Hoàng Cung,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,18,54,36
+398,hoangcung@3,Chậu Hoàng Cung III,Chậu Hoàng Cung,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,22,68,45
+399,hoangcung@4,Chậu Hoàng Cung IV,Chậu Hoàng Cung,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,26,81,54
+400,hoangcung@5,Chậu Hoàng Cung V,Chậu Hoàng Cung,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,31,94,63
+401,rongbang@1,Chậu Rồng Băng I,Chậu Rồng Băng,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,21,26,26
+402,rongbang@2,Chậu Rồng Băng II,Chậu Rồng Băng,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,29,34,34
+403,rongbang@3,Chậu Rồng Băng III,Chậu Rồng Băng,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,36,42,42
+404,rongbang@4,Chậu Rồng Băng IV,Chậu Rồng Băng,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,43,51,51
+405,rongbang@5,Chậu Rồng Băng V,Chậu Rồng Băng,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,50,60,60
+406,thienthan@1,Chậu Thiên Thần I,Chậu Thiên Thần,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,13,27,40
+407,thienthan@2,Chậu Thiên Thần II,Chậu Thiên Thần,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,18,36,54
+408,thienthan@3,Chậu Thiên Thần III,Chậu Thiên Thần,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,22,45,68
+409,thienthan@4,Chậu Thiên Thần IV,Chậu Thiên Thần,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,26,54,81
+410,thienthan@5,Chậu Thiên Thần V,Chậu Thiên Thần,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,31,63,94
+411,tiennu@1,Chậu Tiên Nữ Bướm I,Chậu Tiên Nữ Bướm,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,13,27,40
+412,tiennu@2,Chậu Tiên Nữ Bướm II,Chậu Tiên Nữ Bướm,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,18,36,54
+413,tiennu@3,Chậu Tiên Nữ Bướm III,Chậu Tiên Nữ Bướm,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,22,45,68
+414,tiennu@4,Chậu Tiên Nữ Bướm IV,Chậu Tiên Nữ Bướm,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,26,54,81
+415,tiennu@5,Chậu Tiên Nữ Bướm V,Chậu Tiên Nữ Bướm,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,31,63,94
+416,lauphale@1,Chậu Lâu Đài Pha Lê I,Chậu Lâu Đài Pha Lê,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,13,40,27
+417,lauphale@2,Chậu Lâu Đài Pha Lê II,Chậu Lâu Đài Pha Lê,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,18,54,36
+418,lauphale@3,Chậu Lâu Đài Pha Lê III,Chậu Lâu Đài Pha Lê,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,22,68,45
+419,lauphale@4,Chậu Lâu Đài Pha Lê IV,Chậu Lâu Đài Pha Lê,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,26,81,54
+420,lauphale@5,Chậu Lâu Đài Pha Lê V,Chậu Lâu Đài Pha Lê,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,31,94,63
+421,dongho@1,Chậu Đồng Hồ Thời Gian I,Chậu Đồng Hồ Thời Gian,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,21,26,26
+422,dongho@2,Chậu Đồng Hồ Thời Gian II,Chậu Đồng Hồ Thời Gian,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,29,34,34
+423,dongho@3,Chậu Đồng Hồ Thời Gian III,Chậu Đồng Hồ Thời Gian,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,36,42,42
+424,dongho@4,Chậu Đồng Hồ Thời Gian IV,Chậu Đồng Hồ Thời Gian,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,43,51,51
+425,dongho@5,Chậu Đồng Hồ Thời Gian V,Chậu Đồng Hồ Thời Gian,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,50,60,60
+426,longchau@1,Chậu Ngọc Long Châu I,Chậu Ngọc Long Châu,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,13,40,27
+427,longchau@2,Chậu Ngọc Long Châu II,Chậu Ngọc Long Châu,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,18,54,36
+428,longchau@3,Chậu Ngọc Long Châu III,Chậu Ngọc Long Châu,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,22,68,45
+429,longchau@4,Chậu Ngọc Long Châu IV,Chậu Ngọc Long Châu,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,26,81,54
+430,longchau@5,Chậu Ngọc Long Châu V,Chậu Ngọc Long Châu,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,31,94,63
+431,bachho@1,Chậu Bạch Hổ I,Chậu Bạch Hổ,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,21,26,26
+432,bachho@2,Chậu Bạch Hổ II,Chậu Bạch Hổ,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,29,34,34
+433,bachho@3,Chậu Bạch Hổ III,Chậu Bạch Hổ,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,36,42,42
+434,bachho@4,Chậu Bạch Hổ IV,Chậu Bạch Hổ,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,43,51,51
+435,bachho@5,Chậu Bạch Hổ V,Chậu Bạch Hổ,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,50,60,60
+436,huyenvu@1,Chậu Huyền Vũ I,Chậu Huyền Vũ,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Cân bằng,16,30,30
+437,huyenvu@2,Chậu Huyền Vũ II,Chậu Huyền Vũ,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Cân bằng,22,40,40
+438,huyenvu@3,Chậu Huyền Vũ III,Chậu Huyền Vũ,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Cân bằng,28,50,50
+439,huyenvu@4,Chậu Huyền Vũ IV,Chậu Huyền Vũ,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Cân bằng,33,60,60
+440,huyenvu@5,Chậu Huyền Vũ V,Chậu Huyền Vũ,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Cân bằng,38,70,70
+441,thanhlong@1,Chậu Thanh Long I,Chậu Thanh Long,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,13,27,40
+442,thanhlong@2,Chậu Thanh Long II,Chậu Thanh Long,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,18,36,54
+443,thanhlong@3,Chậu Thanh Long III,Chậu Thanh Long,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,22,45,68
+444,thanhlong@4,Chậu Thanh Long IV,Chậu Thanh Long,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,26,54,81
+445,thanhlong@5,Chậu Thanh Long V,Chậu Thanh Long,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,31,63,94
+446,chutuoc@1,Chậu Chu Tước I,Chậu Chu Tước,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,13,40,27
+447,chutuoc@2,Chậu Chu Tước II,Chậu Chu Tước,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,18,54,36
+448,chutuoc@3,Chậu Chu Tước III,Chậu Chu Tước,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,22,68,45
+449,chutuoc@4,Chậu Chu Tước IV,Chậu Chu Tước,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,26,81,54
+450,chutuoc@5,Chậu Chu Tước V,Chậu Chu Tước,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,31,94,63
+451,giacmo@1,Chậu Giấc Mơ I,Chậu Giấc Mơ,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,13,27,40
+452,giacmo@2,Chậu Giấc Mơ II,Chậu Giấc Mơ,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,18,36,54
+453,giacmo@3,Chậu Giấc Mơ III,Chậu Giấc Mơ,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,22,45,68
+454,giacmo@4,Chậu Giấc Mơ IV,Chậu Giấc Mơ,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,26,54,81
+455,giacmo@5,Chậu Giấc Mơ V,Chậu Giấc Mơ,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,31,63,94
+456,bongbong@1,Chậu Bong Bóng I,Chậu Bong Bóng,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,21,26,26
+457,bongbong@2,Chậu Bong Bóng II,Chậu Bong Bóng,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,29,34,34
+458,bongbong@3,Chậu Bong Bóng III,Chậu Bong Bóng,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,36,42,42
+459,bongbong@4,Chậu Bong Bóng IV,Chậu Bong Bóng,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,43,51,51
+460,bongbong@5,Chậu Bong Bóng V,Chậu Bong Bóng,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,50,60,60
+461,xuongrong@1,Chậu Xương Rồng Sa Mạc I,Chậu Xương Rồng Sa Mạc,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Cân bằng,16,30,30
+462,xuongrong@2,Chậu Xương Rồng Sa Mạc II,Chậu Xương Rồng Sa Mạc,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Cân bằng,22,40,40
+463,xuongrong@3,Chậu Xương Rồng Sa Mạc III,Chậu Xương Rồng Sa Mạc,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Cân bằng,28,50,50
+464,xuongrong@4,Chậu Xương Rồng Sa Mạc IV,Chậu Xương Rồng Sa Mạc,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Cân bằng,33,60,60
+465,xuongrong@5,Chậu Xương Rồng Sa Mạc V,Chậu Xương Rồng Sa Mạc,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Cân bằng,38,70,70
+466,gaubong@1,Chậu Gấu Bông I,Chậu Gấu Bông,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,13,27,40
+467,gaubong@2,Chậu Gấu Bông II,Chậu Gấu Bông,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,18,36,54
+468,gaubong@3,Chậu Gấu Bông III,Chậu Gấu Bông,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,22,45,68
+469,gaubong@4,Chậu Gấu Bông IV,Chậu Gấu Bông,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,26,54,81
+470,gaubong@5,Chậu Gấu Bông V,Chậu Gấu Bông,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,31,63,94
+471,robot@1,Chậu Robot I,Chậu Robot,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,21,26,26
+472,robot@2,Chậu Robot II,Chậu Robot,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,29,34,34
+473,robot@3,Chậu Robot III,Chậu Robot,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,36,42,42
+474,robot@4,Chậu Robot IV,Chậu Robot,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,43,51,51
+475,robot@5,Chậu Robot V,Chậu Robot,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,50,60,60
+476,khinhkhicau@1,Chậu Khinh Khí Cầu I,Chậu Khinh Khí Cầu,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,21,26,26
+477,khinhkhicau@2,Chậu Khinh Khí Cầu II,Chậu Khinh Khí Cầu,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,29,34,34
+478,khinhkhicau@3,Chậu Khinh Khí Cầu III,Chậu Khinh Khí Cầu,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,36,42,42
+479,khinhkhicau@4,Chậu Khinh Khí Cầu IV,Chậu Khinh Khí Cầu,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,43,51,51
+480,khinhkhicau@5,Chậu Khinh Khí Cầu V,Chậu Khinh Khí Cầu,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Nhanh,50,60,60
+481,hopnhac@1,Chậu Hộp Nhạc I,Chậu Hộp Nhạc,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,13,27,40
+482,hopnhac@2,Chậu Hộp Nhạc II,Chậu Hộp Nhạc,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,18,36,54
+483,hopnhac@3,Chậu Hộp Nhạc III,Chậu Hộp Nhạc,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,22,45,68
+484,hopnhac@4,Chậu Hộp Nhạc IV,Chậu Hộp Nhạc,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,26,54,81
+485,hopnhac@5,Chậu Hộp Nhạc V,Chậu Hộp Nhạc,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,31,63,94
+486,coixay@1,Chậu Cối Xay Gió I,Chậu Cối Xay Gió,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,13,40,27
+487,coixay@2,Chậu Cối Xay Gió II,Chậu Cối Xay Gió,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,18,54,36
+488,coixay@3,Chậu Cối Xay Gió III,Chậu Cối Xay Gió,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,22,68,45
+489,coixay@4,Chậu Cối Xay Gió IV,Chậu Cối Xay Gió,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,26,81,54
+490,coixay@5,Chậu Cối Xay Gió V,Chậu Cối Xay Gió,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,31,94,63
+491,mattrang@1,Chậu Mặt Trăng I,Chậu Mặt Trăng,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,13,27,40
+492,mattrang@2,Chậu Mặt Trăng II,Chậu Mặt Trăng,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,18,36,54
+493,mattrang@3,Chậu Mặt Trăng III,Chậu Mặt Trăng,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,22,45,68
+494,mattrang@4,Chậu Mặt Trăng IV,Chậu Mặt Trăng,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,26,54,81
+495,mattrang@5,Chậu Mặt Trăng V,Chậu Mặt Trăng,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Kinh nghiệm,31,63,94
+496,nguyetque@1,Chậu Vòng Nguyệt Quế I,Chậu Vòng Nguyệt Quế,I,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,13,40,27
+497,nguyetque@2,Chậu Vòng Nguyệt Quế II,Chậu Vòng Nguyệt Quế,II,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,18,54,36
+498,nguyetque@3,Chậu Vòng Nguyệt Quế III,Chậu Vòng Nguyệt Quế,III,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,22,68,45
+499,nguyetque@4,Chậu Vòng Nguyệt Quế IV,Chậu Vòng Nguyệt Quế,IV,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,26,81,54
+500,nguyetque@5,Chậu Vòng Nguyệt Quế V,Chậu Vòng Nguyệt Quế,V,Huyền thoại,Tuần lễ huyền thoại (xoay vòng hằng tuần),Vàng,31,94,63

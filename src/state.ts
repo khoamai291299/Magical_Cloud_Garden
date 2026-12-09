@@ -1,6 +1,6 @@
 import {
   ACHS, CROP, CROPS, FLOORS, GOOD, HELPERS, LOGIN_GIFTS, POT_TIERS, RECIPES, SOILS, itemSell, MAT_DROP, MAT_LIST, ORDER_COOLDOWN, ORDER_SLOTS, POTS_PER_FLOOR, START, STAGE_AT,
-  levelReward, speedUpCost, storageCap, storageUpgradeCost, xpToNext,
+  levelReward, speedUpCost, storageCap, storageUpgradeCost, xpToNext, MAX_PLAYER_LEVEL,
   BUG, CROP_BUG, DECOR, DECOR_GOLD, DECOR_SLOTS, NET_PACK, START_NETS, eventFx, type PotFx,
   FORGE, FORGE_MATS, LUCK_BONUS, MAX_LEVEL, evFam, evKey, evLevel, evValid, famLive, ingredientBonus, liveEvents, EVENT_TASKS, EVENT_SHOP, type LiveEvent,
 } from './config';
@@ -155,8 +155,9 @@ export function grant(r: Reward) {
 }
 
 export function addXp(n: number) {
+  if (S.level >= MAX_PLAYER_LEVEL) { S.xp = Math.min(S.xp + n, xpToNext(S.level)); return; }
   S.xp += n;
-  while (S.xp >= xpToNext(S.level)) {
+  while (S.level < MAX_PLAYER_LEVEL && S.xp >= xpToNext(S.level)) {
     S.xp -= xpToNext(S.level);
     S.level++;
     const r = levelReward(S.level);

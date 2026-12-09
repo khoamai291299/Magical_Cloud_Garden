@@ -238,7 +238,7 @@ function openSeeds(target?: { fi: number; pi: number }) {
     const locked = c.unlock > S.level;
     const poor = !locked && S.coins < c.seed;
     return `<button class="slot ${locked ? 'lock' : ''} ${bridge.tool === c.id ? 'sel' : ''}" data-id="${c.id}">
-      <span class="seed-meta out">⏱ ${fmtShort(c.grow)}</span>${itemSVG(c.id)}
+      <span class="seed-meta out">⏱ ${fmtShort(c.grow)} · ★${c.xp}</span>${itemSVG(c.id)}
       <span class="price" style="${poor ? 'color:#c42a2a' : ''}">${COIN()}${c.seed}</span>
       ${locked ? `<div class="lk">${icon('lock')}<span class="out">Cấp ${c.unlock}</span></div>` : ''}</button>`;
   }).join('')}</div></div>
@@ -747,7 +747,7 @@ function openShop(tab: ShopTab = 'seeds') {
     body = `<div class="inner"><p class="txt">${CROP_CATALOG.length} loại cây, mở khóa dần tới cấp ${CROP_CATALOG[CROP_CATALOG.length - 1].unlock}.${have < CROP_CATALOG.length ? ` Đã có hình: ${have}; cây "đang vẽ" sẽ vào vườn khi có hình.` : ' Lên cấp để mở khóa thêm cây mới!'}</p>
       <div class="grid book">${CROP_CATALOG.map(c => { const art = hasCropArt(c.id); const lock = c.unlock > S.level;
         return `<div class="bk ${lock ? 'lock' : ''} ${art ? '' : 'wip'}"><div class="slot">${art ? img('ripe_' + c.id) : '<span class="q">?</span>'}<span class="lvq out">Cấp ${c.unlock}</span></div>
-          <b>${c.name}</b><small>⏱ ${fmtG(c.grow)} · ${COIN()}${c.sell}</small>${art ? '' : '<small class="wiptag">đang vẽ</small>'}</div>`; }).join('')}</div></div>`;
+          <b>${c.name}</b><small>⏱ ${fmtG(c.grow)} · ${COIN()}${c.sell} · ★${c.xp}</small>${art ? '' : '<small class="wiptag">đang vẽ</small>'}</div>`; }).join('')}</div></div>`;
   } else if (tab === 'decor') {
     title = 'Nhà trang trí';
     body = `<div class="inner"><p class="txt">Treo đồ trang trí ngay dưới mỗi tầng mây (6 chỗ, thẳng hàng với chậu). Mỗi món giúp tầng đó <b>+3% xu</b> khi thu hoạch.</p>
@@ -792,15 +792,18 @@ function leftText(ms: number) {
 let evColKey = '';
 function renderEventCol() {
   const col = document.getElementById('evcol'); if (!col) return;
-  const evs = liveEvents();
-  const key = evs.map(e => e.id).join('|');
+  // tối đa 4 nút (sự kiện sắp hết hạn trước), còn lại gom vào nút "+N"
+  const all = liveEvents().sort((a, b) => a.end - b.end);
+  const evs = all.slice(0, 4);
+  const key = all.map(e => e.id).join('|');
   if (key !== evColKey) {
     evColKey = key;
-    col.innerHTML = evs.map(e => `<button class="hb evb" data-evo="${e.id}"><div class="ic">${img(potTexKey(0, evKey(e.fams[0], 1)))}</div><span class="timer"></span><i class="badge"></i></button>`).join('');
+    col.innerHTML = evs.map(e => `<button class="hb evb" data-evo="${e.id}"><div class="ic">${img(potTexKey(0, evKey(e.fams[0], 1)))}</div><span class="timer"></span><i class="badge"></i></button>`).join('')
+      + (all.length > 4 ? `<button class="hb evb more" data-evo="${all[4].id}"><div class="ic"><b>+${all.length - 4}</b></div><span class="timer">sự kiện</span></button>` : '');
     col.querySelectorAll<HTMLButtonElement>('[data-evo]').forEach(b => b.onclick = () => { sfx.click(); openEvent(b.dataset.evo); });
   }
   evs.forEach((e, i) => {
-    const b = col.children[i] as HTMLElement; if (!b) return;
+    const b = col.children[i] as HTMLElement; if (!b || b.classList.contains('more')) return;
     (b.querySelector('.timer') as HTMLElement).textContent = leftText(e.end - Date.now());
     const st = eventState(e);
     const n = e.fams.filter(f => !giftTaken(e, f)).length + EVENT_TASKS.filter(t => !st.done.includes(t.id) && (st.prog[t.id] ?? 0) >= t.n).length;
