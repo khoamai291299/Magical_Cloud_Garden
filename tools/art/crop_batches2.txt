@@ -1,0 +1,40 @@
+0 chamomile | frangipani | whitestrawberry | arugula | parsnip | fava | iris | tomatillo | wildrice | watercress
+    1) chamomile; 2) frangipani; 3) white strawberries; 4) arugula leaves; 5) cream parsnip root with leaves; 6) fava bean pods; 7) purple iris; 8) tomatillo with papery husks; 9) wild rice with tall slender purple-tipped panicles; 10) watercress
+1 narcissus | goldraspberry | oregano | turnip | habanero | lisianthus | chard | lima | sage | jalapeno
+    1) narcissus; 2) golden raspberries; 3) oregano; 4) purple-white turnip with leaves; 5) orange habanero peppers; 6) lisianthus; 7) rainbow swiss chard with colorful stems; 8) lima bean pods; 9) sage with silvery leaves; 10) green jalapeño peppers
+2 blackraspberry | pepper | galia | babysbreath | rutabaga | teff | geranium | ghostpepper | kidney | canary
+    1) black raspberries; 2) black pepper vine with berry strings; 3) galia melon; 4) babys breath; 5) yellow rutabaga root; 6) teff grass with tiny airy seed heads; 7) red geranium; 8) red wrinkled ghost peppers; 9) red kidney bean pods; 10) bright yellow canary melon
+3 snapdragon | camsanh | endive | tarragon | tangerine | kinhgioi | petunia | pinkblueberry | horseradish | koreanmelon
+    1) snapdragon; 2) green-skinned king orange tree; 3) curly endive; 4) tarragon; 5) tangerine tree; 6) vietnamese balm with purple flower spikes; 7) petunias; 8) pink blueberries; 9) horseradish with big leaves and white root; 10) yellow striped korean melons
+4 thanhtra | romaine | thaieggplant | portulaca | vanilla | wasabi | longeggplant | wisteria | nhot | spelt
+    1) pale pomelo tree; 2) romaine lettuce; 3) green striped thai eggplants; 4) portulaca; 5) vanilla orchid vine with pods; 6) wasabi plant with green rhizome and round leaves; 7) long purple eggplants; 8) purple wisteria; 9) silverberry shrub with red fruits; 10) spelt wheat with reddish bearded ears
+5 redlettuce | raungo | navy | flametree | yacon | fingergrape | pattypan | manhau | santamelon | purplecorn
+    1) red leaf lettuce; 2) rice paddy herb; 3) white navy bean pods; 4) red flame tree blossoms; 5) yacon with brown tubers; 6) long finger grapes; 7) scalloped pattypan squash; 8) plum tree with purple plums; 9) green-gold santa claus melon; 10) purple corn
+6 milkflower | nashi | lalot | redcabbage | dauda | greenapple | brussels | hyacinthbean | xoaicat | heather
+    1) white milk flower clusters; 2) asian pear tree; 3) betel leaf plant with glossy heart leaves; 4) purple red cabbage; 5) burmese grape clusters on trunk; 6) green apple tree; 7) brussels sprouts stalk; 8) purple hyacinth bean pods; 9) golden mango tree; 10) purple heather
+7 spaghettisquash | bauhinia | galangal | jobstears | sim | ivygourd | sugarpalm | walnut | charentais | culantro
+    1) yellow spaghetti squash; 2) white bauhinia orchid tree; 3) galangal with pink-tinged rhizome; 4) jobs tears plant with shiny pearl-like seeds; 5) rose myrtle berries; 6) ivy gourd vine with little gourds; 7) small sugar palm; 8) walnut tree; 9) charentais melon; 10) culantro sawtooth herb
+8 arrowroot | whitelily | almond | emmer | choysum | gladiolus | birdofparadise | waterchestnut | wildstrawberry | chestnut
+    1) arrowroot with white rhizomes; 2) white trumpet lily; 3) almond tree with nuts; 4) emmer wheat with dark bristly ears; 5) choy sum with yellow flowers; 6) gladiolus; 7) bird of paradise; 8) water chestnut corms with grassy stalks; 9) wild strawberries; 10) chestnut tree with spiky burrs
+9 purplepepper | yardlong | seedless | gailan | wildsunflower | macadamia | fennel | yellowtomato | snapbean | holybasil
+    1) purple bell peppers; 2) yardlong beans; 3) round seedless watermelon; 4) chinese broccoli gai lan; 5) yellow wild sunflower; 6) macadamia tree; 7) fennel with feathery fronds and bulb; 8) yellow tomatoes; 9) snap beans; 10) holy basil
+10 whitepumpkin | areca | goldkiwi | succulent | pitanga | pecan | cashew | redrice | smalltaro | birdeyechili
+    1) white pumpkins; 2) areca palm with nuts; 3) golden kiwi vine; 4) rosette succulents; 5) ribbed red pitanga cherries; 6) pecan tree; 7) cashew tree with fruits and nuts; 8) red rice with red-brown panicles; 9) small taro corms with heart leaves; 10) upward-pointing bird eye chilies
+11 potatoleaf | nightcereus | mimosa | lemonbalm | bambara | date | olive | pennywort | redokra | purplecarrot
+    1) sweet potato leaves vine; 2) white night-blooming cereus; 3) sensitive mimosa with pink puffs; 4) lemon balm; 5) bambara groundnut; 6) date palm with dates; 7) olive tree; 8) pennywort round leaves; 9) red okra; 10) purple carrots with leaves
+12 giantpumpkin | redradish | purplecane | ambarella | catnip | watermimosa | canistel | orangepepper | blackgrape | acerola
+    1) giant orange pumpkin; 2) round red radishes with leaves; 3) purple sugarcane; 4) ambarella tree; 5) catnip with lavender flowers; 6) water mimosa; 7) canistel egg fruit tree; 8) orange bell peppers; 9) black seedless grapes; 10) acerola cherry shrub
+13 fonio | ylang | yellowphalaenopsis | calabash | jute | violet | yellowpassion | crystalflower | spearmint | pickledleek
+    1) fonio millet with fine golden seed sprays; 2) ylang-ylang; 3) yellow moth orchid; 4) gourd-shaped calabash; 5) jute leaves plant; 6) violets; 7) yellow passion fruits; 8) crystal glass flower; 9) spearmint; 10) small white leek bulbs clusters
+14 longkong | soursop | lingonberry | primrose | swordbean | sapodilla | gherkin | sedge | pansy | rainbowshroom
+    1) longkong clusters tree; 2) soursop tree; 3) red lingonberries; 4) primrose; 5) sword bean with big pods; 6) sapodilla tree; 7) baby gherkin cucumbers; 8) tall sedge reeds; 9) pansies; 10) rainbow mushrooms
+15 fleeceflower | forgetmenot | dragonegg | lollipoptree | romanesco | reddragonfruit | pigeonpea | wineberry | bamboo | roseapple
+    1) fleeceflower vine with knobby root; 2) forget-me-nots; 3) plant bearing dragon eggs; 4) lollipop tree; 5) fractal green romanesco; 6) red-flesh dragon fruit; 7) pigeon pea shrub; 8) japanese wineberries; 9) green bamboo culms; 10) red rose apple tree
+16 thi | moneytree | whitemai | edelweiss | jujube | fireflower | acai | crenshaw | misttree | sunfruit
+    1) golden thi fruit tree; 2) tree with gold coins; 3) white apricot blossom; 4) edelweiss; 5) jujube tree with red dates; 6) flame flower; 7) acai berry palm clusters; 8) honey crenshaw melon; 9) misty glowing tree; 10) glowing sun fruits
+17 cinnamon | pinkgrapefruit | staranise | glassbloom | bloodorange | bubbletree | wampee | starberry | lanterntree | popcornplant
+    1) cinnamon tree; 2) pink grapefruit tree; 3) star anise tree; 4) glass bell flowers; 5) blood orange tree; 6) tree with soap bubbles; 7) wampee fruit clusters tree; 8) star-shaped strawberries; 9) tree with glowing lanterns; 10) corn bursting into popcorn
+18 bluemoonflower | icecreamtree | fairybloom | crystalapple | galaxygrape | silverbell | starrice | goldcarrot | donuttree | rainbowmelon
+    1) blue moonlight flower; 2) ice cream cone tree; 3) tiny fairy flowers; 4) crystal apples; 5) galaxy grapes; 6) silver bell flowers; 7) rice with starlight grains; 8) solid gold carrots; 9) donut tree; 10) rainbow watermelon
+19 gummytree | heartfruit | milkyway | chocotree | pearlflower | feathertree | crownshroom | everbloom | thundertree | rainbowrose
+    1) gummy bear tree; 2) pink heart fruits; 3) milky way flower; 4) chocolate bar tree; 5) pearl flower; 6) feather tree; 7) crown-shaped mushrooms; 8) everlasting golden flower; 9) lightning crystal tree; 10) rainbow-petal rose

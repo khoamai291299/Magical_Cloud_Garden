@@ -8,7 +8,7 @@ import { BASE_CROP_CAT, BASE_CROP_XP, CROP_ART, CROP_CATS, ITEM_ART, NEW_CROPS }
 export { POT_MOUTH, POT_NORM };
 
 export const GAME_NAME = 'Vườn Mây Lơ Đễnh';
-export const VERSION = '0.8.0 · 500 chậu, 400 cây, cấp 1–100';
+export const VERSION = '0.8.1 · đủ hình 500 chậu và 400 cây';
 
 // Khung hình NGANG: cao cố định 1080, rộng co giãn theo màn hình (1440–2400)
 export const GH = 1080;
